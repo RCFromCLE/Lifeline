@@ -67,7 +67,7 @@ pub fn from_planner(stages: &[(String, PlannerBuild)], tree: &PassiveTree, data:
     for (label, b) in stages {
         let mut spec = TreeSpec {
             title: label.clone(),
-            tree_version: "0_5".into(),
+            tree_version: "1_0".into(),
             ascendancy_internal_id: b.ascendancy.clone(),
             ..Default::default()
         };

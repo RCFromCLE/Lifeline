@@ -18,7 +18,7 @@ fn main() {
         })
         .collect();
     let t = std::time::Instant::now();
-    let d = GameData::parse("4.5.5.2", &files).unwrap();
+    let d = GameData::parse("local", &files).unwrap();
     println!(
         "parsed in {:?}: {} gems, {} bases, {} mods, {} uniques, {} areas",
         t.elapsed(),

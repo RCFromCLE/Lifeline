@@ -19,7 +19,7 @@ fn main() {
         .iter()
         .map(|f| (f.to_string(), std::fs::read_to_string(dir.join(format!("{f}.json"))).unwrap()))
         .collect();
-    let data = GameData::parse("4.5.5.2", &files).unwrap();
+    let data = GameData::parse("local", &files).unwrap();
     let rest = args[3..].join(" ");
     match args[2].as_str() {
         "gems" => {

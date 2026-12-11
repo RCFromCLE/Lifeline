@@ -50,11 +50,7 @@ pub fn run(app: AppHandle) {
         let text = match result.as_ref().ok().and_then(|o| structured(&o.result)).filter(|p| p.is_object()) {
             Some(mut plan) => {
                 plan["level"] = json!(c.level);
-                plan["stage"] = json!(match c.act {
-                    Some(a) => format!("Act {a}"),
-                    None if c.area_level >= 65 => "Endgame".into(),
-                    None => "Interludes".into(),
-                });
+                plan["stage"] = json!(lifeline_model::stage_label(crate::ai::current_stage(c.act, c.area_level)));
                 *state.skills_plan.lock().unwrap() = Some(plan);
                 state.save_skills();
                 String::new()

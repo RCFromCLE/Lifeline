@@ -38,7 +38,7 @@ fn tool_definitions() -> Value {
         },
         {
             "name": tools::BUILD_PLAN,
-            "description": "The build being followed: its stages (Act 1–4, Interludes, Endgame) and the skills with supports planned for the current stage.",
+            "description": "The build being followed: its stages (Act 1–6, Endgame) and the skills with supports planned for the current stage.",
             "inputSchema": {"type": "object", "properties": {}}
         },
         {
@@ -83,14 +83,14 @@ fn tool_definitions() -> Value {
         },
         {
             "name": tools::DESIGN_BUILD,
-            "description": "Save the build you designed. The app computes the passive paths from your ordered target passives within each stage's points (cumulative: later stages keep earlier picks), checks every gem and support against game data and the game's support rules, and returns a report per stage: points used/budget/unspent, ascendancy points, reached and missed targets, problems. Budgets at stage end: Act 1 lvl 13/16 pts/0 asc, Act 2 lvl 29/36/2, Act 3 lvl 45/56/4, Act 4 lvl 52/67/4, Interludes lvl 65/86/4, Endgame lvl 90/113/8. Use exact names (lookup_passive, lookup_gem, lookup_supports_for). Fix what the report lists and call again until it's clean and most points are spent. Calling again replaces the design.",
+            "description": "Save the build you designed. The app computes the passive paths from your ordered target passives within each stage's points (cumulative: later stages keep earlier picks), checks every gem and support against game data and the game's support rules, and returns a report per stage: points used/budget/unspent, ascendancy points, reached and missed targets, problems. Budgets at stage end: Act 1 lvl 17/20 pts/0 asc, Act 2 lvl 31/38/2, Act 3 lvl 47/58/4, Act 4 lvl 57/72/4, Act 5 lvl 61/80/4, Act 6 lvl 65/86/4, Endgame lvl 90/113/8. Use exact names (lookup_passive, lookup_gem, lookup_supports_for). Fix what the report lists and call again until it's clean and most points are spent. Calling again replaces the design.",
             "inputSchema": {"type": "object", "properties": {
                 "name": {"type": "string", "description": "short build name, e.g. 'Storm Spear Amazon'"},
                 "class": {"type": "string", "description": "the character's class, e.g. 'Huntress'"},
                 "ascendancy": {"type": "string", "description": "e.g. 'Amazon'"},
                 "summary": {"type": "string", "description": "one sentence"},
                 "endgame_level": {"type": "integer", "minimum": 65, "maximum": 100},
-                "stages": {"type": "array", "description": "Act 1, Act 2, Act 3, Act 4, Interludes, Endgame", "items": {"type": "object", "properties": {
+                "stages": {"type": "array", "description": "Act 1, Act 2, Act 3, Act 4, Act 5, Act 6, Endgame", "items": {"type": "object", "properties": {
                     "stage": {"type": "string"},
                     "passives": {"type": "array", "items": {"type": "string"}, "description": "passive names to reach this stage, in order (notables, keystones, jewel sockets, or small passives)"},
                     "ascendancy": {"type": "array", "items": {"type": "string"}, "description": "ascendancy passive names to take this stage, in order"},

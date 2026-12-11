@@ -32,7 +32,7 @@ pub struct PobBuild {
 pub struct TreeSpec {
     /// Colour codes stripped; empty when untitled.
     pub title: String,
-    /// `0_1` … `0_5`; selects which tree data the node ids refer to.
+    /// `1_0` and the like; selects which tree data the node ids refer to.
     pub tree_version: String,
     /// GGG ascendancy id such as `Ranger1` (absent in older exports).
     pub ascendancy_internal_id: Option<String>,

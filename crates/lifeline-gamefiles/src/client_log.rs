@@ -212,9 +212,9 @@ pub fn plain_text(text: &str) -> String {
         .into_owned()
 }
 
-/// Campaign act for a campaign area id (`G1_4`, `G2_4_1`, `G3_town`).
-/// `None` for hideouts, endgame maps and anything else; interlude ids are not
-/// yet verified (PLAN.md §12).
+/// Campaign act for a campaign area id (`G1_4`, `G2_4_1`, `G3_town`,
+/// `G5_1`, `G6_town`): Acts 1–6. `None` for hideouts, endgame maps and
+/// anything else.
 pub fn campaign_act(area_id: &str) -> Option<u8> {
     let rest = area_id.strip_prefix('G')?;
     let (act, _) = rest.split_once('_')?;

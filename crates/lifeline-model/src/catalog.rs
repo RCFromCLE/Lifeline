@@ -86,7 +86,7 @@ pub struct Archetype {
 /// One dated version of a build's guide.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct BuildVersion {
-    /// Patch it's for: "0.5" or "0.5.5".
+    /// Patch it's for: "1.0" or "1.0.1".
     pub game_version: String,
     /// Published or updated: "YYYY-MM-DD", or "YYYY-MM" when only the month is known.
     pub date: String,
@@ -108,7 +108,7 @@ fn is_date(s: &str) -> bool {
         || matches!(parts.as_slice(), [y, m, d] if num(y, 4) && num(m, 2) && num(d, 2))
 }
 
-/// "0.5" or "0.5.5".
+/// "1.0" or "1.0.1".
 fn is_game_version(s: &str) -> bool {
     let parts: Vec<&str> = s.split('.').collect();
     (2..=3).contains(&parts.len()) && parts.iter().all(|x| !x.is_empty() && x.bytes().all(|b| b.is_ascii_digit()))
@@ -117,7 +117,7 @@ fn is_game_version(s: &str) -> bool {
 /// One stage of an archetype's campaign plan.
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct ActStep {
-    /// "Act 1" … "Act 4", "Interludes", "Endgame".
+    /// "Act 1" … "Act 6", "Endgame".
     pub stage: String,
     /// Character levels this stage covers, e.g. "1-17".
     #[serde(default)]
@@ -192,7 +192,7 @@ pub fn check(a: &Archetype, tree: &PassiveTree, data: &GameData) -> Vec<String> 
             p.push(format!("version date '{}' must be YYYY-MM-DD or YYYY-MM", v.date));
         }
         if !is_game_version(&v.game_version) {
-            p.push(format!("game version '{}' must look like 0.5 or 0.5.5", v.game_version));
+            p.push(format!("game version '{}' must look like 1.0 or 1.0.1", v.game_version));
         }
         if !v.url.is_empty() && !v.url.starts_with("https://") {
             p.push(format!("'{}' must be an https:// link", v.url));
@@ -418,8 +418,8 @@ mod tests {
     fn version_dates_and_patches() {
         assert!(is_date("2026-09-14") && is_date("2026-09"));
         assert!(!is_date("Sep 2026") && !is_date("2026-9-14"));
-        assert!(is_game_version("0.5") && is_game_version("0.5.5"));
-        assert!(!is_game_version("0.5.") && !is_game_version("v0.5") && !is_game_version("5"));
+        assert!(is_game_version("1.0") && is_game_version("1.0.1"));
+        assert!(!is_game_version("1.0.") && !is_game_version("v1.0") && !is_game_version("1"));
     }
 
     #[test]

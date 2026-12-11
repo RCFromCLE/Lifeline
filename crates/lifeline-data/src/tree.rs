@@ -51,6 +51,11 @@ pub struct TreeNode {
     pub is_choice_option: bool,
     #[serde(default, rename = "multipleChoiceParent", deserialize_with = "node_id_opt")]
     pub choice_parent: Option<u32>,
+    /// The options of a "choose one" node as the 1.0 export lists them: each
+    /// is a `skillOverrides` entry (Far Shot and Point Blank under the
+    /// Deadeye's Projectile Proximity Specialisation).
+    #[serde(default, rename = "variantEffects")]
+    pub variants: Vec<Variant>,
     /// Nodes only some ascendancies can take (`{"ascendancy": "Druid1"}`).
     #[serde(default, rename = "unlockConstraint")]
     pub unlock_constraint: Option<UnlockConstraint>,
@@ -62,6 +67,14 @@ pub struct TreeNode {
     pub x: Option<f64>,
     #[serde(default)]
     pub y: Option<f64>,
+}
+
+/// One option of a "choose one" node.
+#[derive(Debug, Clone, Default, Deserialize)]
+pub struct Variant {
+    /// `skillOverrides` key of the passive this option grants.
+    #[serde(default, deserialize_with = "node_id_opt")]
+    pub effect: Option<u32>,
 }
 
 /// A drawn connection; `center` is set when it follows an orbit (an arc).
@@ -220,6 +233,14 @@ impl PassiveTree {
                 }
             }
         }
+        // A "choose one" node's options are taken through the node itself.
+        for (&parent, node) in &nodes {
+            for o in node.variants.iter().filter_map(|v| raw.skill_overrides.get(&v.effect?.to_string())) {
+                if !o.id.is_empty() {
+                    by_id.entry(o.id.clone()).or_insert(parent);
+                }
+            }
+        }
         let edges = raw
             .edges
             .iter()
@@ -277,6 +298,14 @@ impl PassiveTree {
         replaced.or_else(|| self.node(skill))
     }
 
+    /// The options of a "choose one" node; empty for every other node.
+    pub fn variants_of(&self, skill: u32) -> impl Iterator<Item = &TreeNode> {
+        self.node(skill)
+            .into_iter()
+            .flat_map(|n| &n.variants)
+            .filter_map(|v| self.skill_overrides.get(&v.effect?.to_string()))
+    }
+
     pub fn classes(&self) -> &[ClassInfo] {
         &self.classes
     }
@@ -324,6 +353,7 @@ impl PassiveTree {
 
     /// Nodes named exactly `name` (case-insensitive) in the main tree, or in
     /// one ascendancy when `ascendancy` is set. Notables and keystones first.
+    /// The name of a "choose one" node's option finds that node.
     pub fn nodes_named(&self, name: &str, ascendancy: Option<&str>) -> Vec<u32> {
         let name = name.trim();
         let tree_id = ascendancy.map(|a| self.ascendancy_tree_id(a));
@@ -335,7 +365,8 @@ impl PassiveTree {
                 // Match the passive as this ascendancy sees it (alternate
                 // ascendancies rename some nodes); keep the base node's flags.
                 let shown = self.node_for(id, ascendancy)?;
-                (!shown.id.is_empty() && shown.name.eq_ignore_ascii_case(name)).then_some((id, n))
+                let named = shown.name.eq_ignore_ascii_case(name) || self.variants_of(id).any(|o| o.name.eq_ignore_ascii_case(name));
+                (!shown.id.is_empty() && named).then_some((id, n))
             })
             .collect();
         found.sort_by_key(|(id, n)| (!n.is_keystone, !n.is_notable, *id));
@@ -447,9 +478,11 @@ impl PassiveTree {
     /// keystones and notables first.
     pub fn find_passives(&self, query: &str, limit: usize) -> Vec<&TreeNode> {
         let words: Vec<String> = query.to_lowercase().split_whitespace().map(str::to_owned).collect();
+        let options = self.nodes.keys().flat_map(|&id| self.variants_of(id));
         let mut found: Vec<&TreeNode> = self
             .nodes
             .values()
+            .chain(options)
             .filter(|n| !n.id.is_empty() && !n.name.is_empty())
             .filter(|n| {
                 let hay = format!("{} {}", n.name, n.stats.join(" ")).to_lowercase();
@@ -508,6 +541,30 @@ mod tests {
         "8":{"id":"x1","skill":8,"name":"Asc Small","ascendancyId":"Alpha1","out":["9"]},
         "9":{"id":"xn","skill":9,"name":"Asc Notable","ascendancyId":"Alpha1","isNotable":true}
       }}"#;
+
+    #[test]
+    fn a_choice_nodes_options_resolve_to_the_node() {
+        // The 1.0 export: the choice node lists its options, which live in skillOverrides.
+        let t = PassiveTree::from_json(
+            r#"{"classes":[{"name":"Alpha","ascendancies":[{"id":"Alpha1","name":"Xer"}]}],
+            "nodes":{
+              "7":{"id":"as","skill":7,"name":"Xer","ascendancyId":"Alpha1","isAscendancyStart":true,"out":["8"]},
+              "8":{"id":"choice","skill":8,"name":"Pick a Range","ascendancyId":"Alpha1","isNotable":true,
+                   "isMultipleChoiceVariant":true,"variantEffects":[{"effect":20,"stats":["far"]},{"effect":21,"stats":["near"]}]}
+            },
+            "skillOverrides":{
+              "20":{"id":"far","skill":20,"name":"Far Shot","ascendancyId":"Alpha1","stats":["more damage far away"]},
+              "21":{"id":"near","skill":21,"name":"Point Blank","ascendancyId":"Alpha1","stats":["more damage up close"]}
+            }}"#,
+        )
+        .unwrap();
+        assert_eq!(t.nodes_named("far shot", Some("Alpha1")), vec![8]);
+        assert_eq!(t.nodes_named("Pick a Range", Some("Alpha1")), vec![8]);
+        assert!(t.nodes_named("Far Shot", None).is_empty(), "not a main-tree passive");
+        assert_eq!(t.node_by_id("near"), Some(8));
+        assert_eq!(t.variants_of(8).map(|o| o.name.as_str()).collect::<Vec<_>>(), ["Far Shot", "Point Blank"]);
+        assert_eq!(t.find_passives("point blank", 5).first().map(|n| n.name.as_str()), Some("Point Blank"));
+    }
 
     #[test]
     fn paths_respect_budgets_and_other_starts() {

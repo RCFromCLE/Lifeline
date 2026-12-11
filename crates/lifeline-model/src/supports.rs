@@ -24,20 +24,20 @@ pub fn sockets(stage: Stage) -> usize {
     match stage {
         Stage::Act(1) => 2,
         Stage::Act(2) | Stage::Act(3) => 3,
-        Stage::Act(_) | Stage::Interludes => 4,
+        Stage::Act(_) => 4,
         Stage::Endgame => 5,
     }
 }
 
 /// Highest support crafting level cuttable by the end of a stage. Uncut
 /// Support Gems come in three tiers: level 1 below area level 35 (Acts 1–2),
-/// level 2 from Act 3, level 3 from about area level 54 (Interludes, maps).
+/// level 2 from Act 3, level 3 from about area level 54 (Act 5 on).
 /// The data's 1–5 scale maps onto them as 1–2, 3–4 and 5.
 pub fn max_crafting_level(stage: Stage) -> u64 {
     match stage {
         Stage::Act(1) | Stage::Act(2) => 2,
-        Stage::Act(_) => 4,
-        Stage::Interludes | Stage::Endgame => 5,
+        Stage::Act(3) | Stage::Act(4) => 4,
+        Stage::Act(_) | Stage::Endgame => 5,
     }
 }
 

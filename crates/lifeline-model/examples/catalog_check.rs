@@ -14,7 +14,7 @@ fn main() {
         .iter()
         .map(|f| (f.to_string(), std::fs::read_to_string(dir.join(format!("{f}.json"))).expect("repoe file")))
         .collect();
-    let data = GameData::parse("4.5.5.2", &files).expect("repoe");
+    let data = GameData::parse("local", &files).expect("repoe");
     let text = std::fs::read_to_string(&args[2]).expect("catalog file");
     let list: Vec<Archetype> = match serde_json::from_str(&text) {
         Ok(l) => l,

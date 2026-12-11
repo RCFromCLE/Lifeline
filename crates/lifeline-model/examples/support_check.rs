@@ -27,9 +27,8 @@ fn main() {
     for path in &args[1..] {
         let name = std::path::Path::new(path).file_name().unwrap().to_string_lossy().into_owned();
         let (label, _) = lifeline_model::split_file_name(&name);
-        let stage = match classify_title(&label, "0_5") {
+        let stage = match classify_title(&label) {
             Some(StageHint::Act(n)) => Stage::Act(n),
-            Some(StageHint::Interludes) => Stage::Interludes,
             _ => Stage::Endgame,
         };
         let mut build = PlannerBuild::from_json(&std::fs::read_to_string(path).unwrap()).unwrap();

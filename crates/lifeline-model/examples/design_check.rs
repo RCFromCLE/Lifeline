@@ -47,7 +47,7 @@ fn main() {
                 .iter()
                 .map(|f| (f.to_string(), std::fs::read_to_string(dir.join(format!("{f}.json"))).unwrap()))
                 .collect();
-            let data = GameData::parse("4.5.5.2", &files).unwrap();
+            let data = GameData::parse("local", &files).unwrap();
             let design: lifeline_model::BuildDesign =
                 serde_json::from_str(&std::fs::read_to_string(&args[3]).unwrap()).unwrap();
             match lifeline_model::realize(&design, &tree, &data) {

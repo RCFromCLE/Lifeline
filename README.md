@@ -14,7 +14,7 @@
 
 **Builds, passives and skills for Path of Exile 2**, built for hardcore. Lifeline does three things:
 
-- **Builds.** 165 researched builds across all 8 classes, sourced from guides, videos and Path of Building and checked against the current game data. Search them, read each one's plan and sources, and send a build straight into the game's own **Build Planner**.
+- **Builds.** 168 researched builds across 9 classes, the Duelist included, sourced from guides, videos and Path of Building. Every skill, support and passive name is checked against Path of Exile 2 1.0; guides written before 1.0 are marked as older-patch. Search them, read each one's plan and sources, and send a build straight into the game's own **Build Planner**.
 - **Passives.** It reads your game log, so it knows which passives you've taken. It shows the next ones to take, in order, on a numbered tree, and which stat to pick on every attribute node. An optional overlay shows the next passive over the game and chimes when you take one on your plan.
 - **Skills.** The skills and support gems for each stage of the campaign: only supports you can cut at that point and that fit your weapon. Plus rotations named for your controller or keys.
 

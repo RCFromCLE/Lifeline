@@ -25,7 +25,7 @@ fn main() {
         .iter()
         .map(|f| (f.to_string(), std::fs::read_to_string(dir.join(format!("{f}.json"))).unwrap()))
         .collect();
-    let data = GameData::parse("4.5.5.2", &files).unwrap();
+    let data = GameData::parse("local", &files).unwrap();
     let input = args[2..].join(" ");
     let code = match resolve(&input) {
         BuildSource::Code(c) => c,

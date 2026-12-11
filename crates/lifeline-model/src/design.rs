@@ -12,7 +12,7 @@ use std::collections::HashSet;
 
 use lifeline_data::{AscendancyInfo, GameData, Miss, PassiveTree, TreeNode};
 use lifeline_pob::{
-    classify_title, Gem, ItemSet, PobBuild, SkillGroup, SkillSet, SlotItem, Stage, StageHint, TreeSpec, POE2_0_5_ACTS,
+    classify_title, Gem, ItemSet, PobBuild, SkillGroup, SkillSet, SlotItem, Stage, StageHint, TreeSpec, LAST_ACT, POE2_1_0_ACTS,
 };
 use serde::{Deserialize, Serialize};
 
@@ -34,7 +34,7 @@ pub struct BuildDesign {
 
 #[derive(Debug, Clone, Default, PartialEq, Serialize, Deserialize)]
 pub struct StageDesign {
-    /// "Act 1" … "Act 4", "Interludes", "Endgame".
+    /// "Act 1" … "Act 6", "Endgame".
     pub stage: String,
     /// Passive names to reach, in order (notables, keystones, jewel sockets,
     /// or small passives). Earlier stages carry over.
@@ -82,21 +82,19 @@ pub struct StageBudget {
 
 /// Level and points at the end of `stage`. Main points: one per level past 1
 /// at the hardcore end-of-stage level (`stage_end_levels`, the middle of its
-/// range), plus the quest points earned by then (PoB2 `QuestRewards.lua`,
-/// `POE2_0_5_ACTS`). Ascendancy: 2 per ascension —
-/// 1st in Act 2 (Sekhemas), 2nd in Act 3 (Trial of Chaos), 3rd/4th need
-/// level 60+/75+ trials, i.e. endgame (PoB2 `ascMax = 8`; maxroll Trials of
-/// Ascendancy, 0.5.3).
+/// range), plus the quest points earned by then (`POE2_1_0_ACTS`).
+/// Ascendancy: 2 per ascension — 1st in Act 2 (Sekhemas), 2nd in Act 3
+/// (Trial of Chaos); Acts 4–6 have no trial, and the 3rd and 4th need
+/// higher-level endgame trials (PoB2 `ascMax = 8`).
 pub fn stage_budget(stage: Stage, endgame_level: u32) -> Option<StageBudget> {
     let middle = |s: Stage| {
         let (low, high) = lifeline_pob::stage_end_levels(s);
         (low + high) / 2
     };
     let (row, level, ascendancy_points) = match stage {
-        Stage::Act(n @ 1..=4) => (POE2_0_5_ACTS[n as usize], middle(stage), [0, 2, 4, 4][n as usize - 1]),
+        Stage::Act(n @ 1..=LAST_ACT) => (POE2_1_0_ACTS[n as usize], middle(stage), [0, 2, 4, 4, 4, 4][n as usize - 1]),
         Stage::Act(_) => return None,
-        Stage::Interludes => (POE2_0_5_ACTS[5], middle(stage), 4),
-        Stage::Endgame => (POE2_0_5_ACTS[6], endgame_level.clamp(65, 100), 8),
+        Stage::Endgame => (POE2_1_0_ACTS[LAST_ACT as usize + 1], endgame_level.clamp(65, 100), 8),
     };
     Some(StageBudget {
         level,
@@ -106,9 +104,8 @@ pub fn stage_budget(stage: Stage, endgame_level: u32) -> Option<StageBudget> {
 }
 
 fn parse_stage(s: &str) -> Option<Stage> {
-    match classify_title(s, "0_5")? {
-        StageHint::Act(n) if (1..=4).contains(&n) => Some(Stage::Act(n)),
-        StageHint::Interludes => Some(Stage::Interludes),
+    match classify_title(s)? {
+        StageHint::Act(n) => Some(Stage::Act(n)),
         StageHint::Endgame | StageHint::EarlyMaps => Some(Stage::Endgame),
         _ => None,
     }
@@ -221,7 +218,7 @@ pub fn realize(design: &BuildDesign, tree: &PassiveTree, data: &GameData) -> Res
             Some(s) if stages.iter().any(|(x, _)| *x == s) => problems.push(format!("'{}' is listed twice.", sd.stage)),
             Some(s) => stages.push((s, sd)),
             None => problems.push(format!(
-                "Unknown stage '{}'. Use Act 1, Act 2, Act 3, Act 4, Interludes, Endgame.",
+                "Unknown stage '{}'. Use Act 1, Act 2, Act 3, Act 4, Act 5, Act 6, Endgame.",
                 sd.stage
             )),
         }
@@ -430,7 +427,7 @@ pub fn realize(design: &BuildDesign, tree: &PassiveTree, data: &GameData) -> Res
         nodes.extend(&asc_alloc);
         build.specs.push(TreeSpec {
             title: label.clone(),
-            tree_version: "0_5".into(),
+            tree_version: "1_0".into(),
             ascendancy_internal_id: asc_id.clone(),
             nodes,
             ..Default::default()
@@ -474,15 +471,16 @@ mod tests {
         assert_eq!(b(Stage::Act(2)), StageBudget { level: 31, points: 30 + 8, ascendancy_points: 2 });
         assert_eq!(b(Stage::Act(3)).points, 46 + 12);
         assert_eq!(b(Stage::Act(4)).level, 57);
-        assert_eq!(b(Stage::Interludes), StageBudget { level: 64, points: 63 + 22, ascendancy_points: 4 });
+        assert_eq!(b(Stage::Act(5)), StageBudget { level: 61, points: 60 + 20, ascendancy_points: 4 });
+        assert_eq!(b(Stage::Act(6)), StageBudget { level: 65, points: 64 + 22, ascendancy_points: 4 });
         assert_eq!(b(Stage::Endgame), StageBudget { level: 90, points: 89 + 24, ascendancy_points: 8 });
-        assert!(stage_budget(Stage::Act(5), 90).is_none());
+        assert!(stage_budget(Stage::Act(7), 90).is_none());
     }
 
     #[test]
     fn stages_and_slots_parse() {
         assert_eq!(parse_stage("Act 3"), Some(Stage::Act(3)));
-        assert_eq!(parse_stage("Interludes"), Some(Stage::Interludes));
+        assert_eq!(parse_stage("Act 6"), Some(Stage::Act(6)));
         assert_eq!(parse_stage("Endgame"), Some(Stage::Endgame));
         assert_eq!(parse_stage("Act 7"), None);
         let mut rings = 0;

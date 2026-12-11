@@ -7,7 +7,7 @@
 //! the code from the printed URL and pass the file. Main-tree point counts
 //! here include class/ascendancy start nodes until tree data lands (M2).
 
-use lifeline_pob::{classify_title, decode, estimate_level, parse_xml, resolve, resolve_stage, BuildSource, POE2_0_5_ACTS};
+use lifeline_pob::{classify_title, decode, estimate_level, parse_xml, resolve, resolve_stage, BuildSource, POE2_1_0_ACTS};
 
 fn main() {
     let Some(arg) = std::env::args().nth(1) else {
@@ -49,10 +49,10 @@ fn main() {
         "spec title", "nodes", "≈lvl", "title says"
     );
     for spec in &build.specs {
-        let hint = classify_title(&spec.title, &spec.tree_version);
+        let hint = classify_title(&spec.title);
         let points = spec.nodes.len() as u32;
         let ws = (spec.weapon_set1.len() as u32, spec.weapon_set2.len() as u32);
-        let level = estimate_level(&POE2_0_5_ACTS, points, 0, ws);
+        let level = estimate_level(&POE2_1_0_ACTS, points, 0, ws);
         let stage = resolve_stage(hint, level);
         println!(
             "{:<36} {:>6} {:>6}  {:<22} {stage:?}",

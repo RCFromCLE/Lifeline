@@ -51,7 +51,7 @@ fn apply(c: &mut Character, e: &LogEvent) -> (bool, Option<(&'static str, String
             c.area_id = area_id.clone();
             c.area_level = *area_level;
             // Hideouts and trials aren't on the campaign map: stay in the act
-            // the character was in, so the plan doesn't jump to Interludes.
+            // the character was in, so the plan doesn't jump to another stage.
             match client_log::campaign_act(area_id) {
                 Some(act) => c.act = Some(act),
                 None if is_side_area(area_id) => {}
@@ -186,7 +186,7 @@ mod tests {
         apply(&mut c, &area("G2_3", 20));
         assert_eq!(c.act, Some(2));
         apply(&mut c, &area("HideoutFelled", 20));
-        assert_eq!(c.act, Some(2), "a hideout isn't the Interludes");
+        assert_eq!(c.act, Some(2), "a hideout keeps the act");
         apply(&mut c, &area("MapUberBoss", 75));
         assert_eq!(c.act, None);
 

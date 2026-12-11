@@ -34,12 +34,12 @@ pub(crate) fn job_cli(state: &AppState, scope: u64) -> Result<ClaudeCli, String>
     Ok(cli)
 }
 
-/// The plan stage for where the character is.
+/// The plan stage for where the character is: the act of a campaign area,
+/// else the stage that area level belongs to.
 pub fn current_stage(act: Option<u8>, area_level: u32) -> Stage {
     match act {
         Some(n) => Stage::Act(n),
-        None if area_level >= 65 => Stage::Endgame,
-        None => Stage::Interludes,
+        None => lifeline_pob::resolve_stage(None, area_level),
     }
 }
 
@@ -69,7 +69,8 @@ mod tests {
     #[test]
     fn stages_follow_the_campaign() {
         assert_eq!(current_stage(Some(2), 20), Stage::Act(2));
-        assert_eq!(current_stage(None, 60), Stage::Interludes);
+        assert_eq!(current_stage(Some(6), 62), Stage::Act(6));
+        assert_eq!(current_stage(None, 60), Stage::Act(5));
         assert_eq!(current_stage(None, 70), Stage::Endgame);
     }
 }

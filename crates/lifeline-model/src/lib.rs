@@ -15,7 +15,7 @@ pub use planner::{from_planner, split_file_name};
 
 use lifeline_data::PassiveTree;
 use lifeline_gamefiles::build_planner::{InventorySlot, PassiveRef, PlannerBuild, SkillRef, SupportRef};
-use lifeline_pob::{classify_title, estimate_level, resolve_stage, ItemSet, PobBuild, SkillSet, Stage, StageHint, POE2_0_5_ACTS};
+use lifeline_pob::{classify_title, estimate_level, resolve_stage, ItemSet, PobBuild, SkillSet, Stage, StageHint, POE2_1_0_ACTS};
 use serde::Serialize;
 
 /// One tree spec of the imported build, placed in the playthrough.
@@ -39,7 +39,6 @@ pub struct SpecStage {
 pub fn stage_label(stage: Stage) -> String {
     match stage {
         Stage::Act(n) => format!("Act {n}"),
-        Stage::Interludes => "Interludes".into(),
         Stage::Endgame => "Endgame".into(),
     }
 }
@@ -61,8 +60,8 @@ pub fn plan_stages(build: &PobBuild, tree: Option<&PassiveTree>) -> Vec<SpecStag
                 None => (spec.nodes.len() as u32, 0),
             };
             let ws = (spec.weapon_set1.len() as u32, spec.weapon_set2.len() as u32);
-            let level = estimate_level(&POE2_0_5_ACTS, main, 0, ws);
-            let stage = resolve_stage(classify_title(&spec.title, &spec.tree_version), level);
+            let level = estimate_level(&POE2_1_0_ACTS, main, 0, ws);
+            let stage = resolve_stage(classify_title(&spec.title), level);
             let (level_from, level_to) = lifeline_pob::stage_level_span(stage);
             SpecStage {
                 spec_index: i,
@@ -102,13 +101,12 @@ fn is_campaign(stage: Stage) -> bool {
 }
 
 /// Picks the set for a stage: one titled for exactly that stage ("Act 2",
-/// "Interludes", "Endgame"), else one titled for leveling/acts for campaign
+/// "Act 5", "Endgame"), else one titled for leveling/acts for campaign
 /// stages or endgame/maps otherwise, else the first set.
 fn pick_set<T>(sets: &[T], title: impl Fn(&T) -> &str, stage: Stage) -> Option<&T> {
     let exact = sets.iter().find(|s| {
-        match classify_title(title(s), "0_5") {
+        match classify_title(title(s)) {
             Some(StageHint::Act(n)) => stage == Stage::Act(n),
-            Some(StageHint::Interludes) => stage == Stage::Interludes,
             Some(StageHint::Endgame) => stage == Stage::Endgame,
             _ => false,
         }
