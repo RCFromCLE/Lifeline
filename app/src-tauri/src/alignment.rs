@@ -80,7 +80,7 @@ pub fn alignment(state: &AppState) -> Value {
     let picks = lifeline_model::attributes::plan(&tree, &order, &needs).choices;
     let id_of = |n: u32| planned.iter().find(|(m, _)| *m == n).map(|(_, id)| id.clone()).unwrap_or_default();
     // Each with its kind: "keystone", "notable" (a major passive), or "minor".
-    let missing: Vec<(&str, String)> = order
+    let missing: Vec<(&str, String, bool)> = order
         .iter()
         .chain(planned.iter().map(|(n, _)| n).filter(|n| !main_planned.contains(n)))
         .copied()
@@ -97,9 +97,10 @@ pub fn alignment(state: &AppState) -> Value {
                 Some(lifeline_model::attributes::Attr::Int) => "Attribute → Intelligence".to_owned(),
                 None => name_of(n),
             };
-            (kind, name)
+            let ascendancy = tree.node(n).is_some_and(|x| x.ascendancy_id.is_some());
+            (kind, name, ascendancy)
         })
-        .filter(|(_, name)| !name.is_empty())
+        .filter(|(_, name, _)| !name.is_empty())
         .collect();
     let off_plan: Vec<String> = c
         .allocated
@@ -156,7 +157,10 @@ pub fn alignment(state: &AppState) -> Value {
             "planned": total,
             "allocated_of_plan": done,
             "percent": (done * 100).checked_div(total).unwrap_or(0),
-            "missing": missing.iter().map(|(kind, name)| json!({"name": name, "kind": kind, "notable": *kind != "minor"})).collect::<Vec<_>>(),
+            "missing": missing
+                .iter()
+                .map(|(kind, name, asc)| json!({"name": name, "kind": kind, "notable": *kind != "minor", "ascendancy": asc}))
+                .collect::<Vec<_>>(),
             "off_plan": off_plan,
             "allocated_total": c.allocated.len(),
         },

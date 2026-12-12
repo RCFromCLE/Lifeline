@@ -17,6 +17,14 @@ body { font: 17px/1.3 "Segoe UI", system-ui, sans-serif; color: #ece2d0; }
 .k { font-family: Cinzel, serif; font-size: 12.5px; letter-spacing: 1px; text-transform: uppercase; color: #b89a6a; white-space: nowrap; }
 .name { font-weight: 650; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .name.notable { color: #f0c46a; }
+/* The next passives after the one showing (click the pill): which way the path goes. */
+.then .title { font-family: Cinzel, serif; font-size: 13px; letter-spacing: 1px; text-transform: uppercase; color: #d9a957; }
+.then-list { margin: 0; padding: 0; list-style: none; font-size: 15px; }
+.then-list li { display: flex; align-items: center; gap: 8px; padding: 3px 0; }
+.then-list .n { color: #a8977f; font-size: 12.5px; width: 14px; text-align: right; flex: none; }
+.then-list .notable { color: #f0c46a; font-weight: 650; }
+.then-list .toward { color: #a8977f; font-style: italic; border-top: 1px solid rgba(217, 169, 87, 0.15); margin-top: 3px; padding-top: 5px; }
+.then-list .str { color: #e58a6e; } .then-list .dex { color: #8fd17a; } .then-list .int { color: #79b2e8; }
 .name .str { color: #e58a6e; } .name .dex { color: #8fd17a; } .name .int { color: #79b2e8; }
 /* Just took a planned passive: a short green confirmation. */
 .pill.done { border-color: rgba(134, 196, 110, 0.85); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.55), 0 0 16px rgba(134, 196, 110, 0.45); }

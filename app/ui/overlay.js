@@ -53,8 +53,10 @@ async function refresh() {
   el("root").classList.toggle("hidden", !p);
   if (!p) return;
   renderSkills(a);
+  lastMissing = p.missing;
   if (Date.now() < flashUntil) return;
   const next = p.missing[0];
+  renderThen(p.missing);
   if (!next) {
     showPassive(a.stage, "✓ All passives taken");
     el("pill").classList.add("complete");
@@ -65,6 +67,33 @@ async function refresh() {
   const kind = next.kind || (next.notable ? "notable" : "minor");
   if (attr) showPassive("Next passive", `Attribute: <span class="${ATTR[attr[1]] || ""}">${escapeHtml(attr[1])}</span>`, "", "minor", ATTR[attr[1]] || "");
   else showPassive("Next passive", escapeHtml(next.name), kind === "minor" ? "" : "notable", kind);
+}
+
+// Click the passive: the next 5 after it, and the notable the path heads for
+// when none of them is one. Click again to hide.
+const THEN_SHOWN = 5;
+let lastMissing = [];
+let showThen = localStorage.getItem("overlay-then") === "1";
+const isBig = m => m && (m.kind ? m.kind !== "minor" : m.notable);
+function passiveHtml(m) {
+  const attr = m.name.match(/^Attribute → (\w+)$/);
+  if (attr) return `<span class="sym ${ATTR[attr[1]] || ""}">${SYMBOL.minor}</span><span>Attribute: <span class="${ATTR[attr[1]] || ""}">${escapeHtml(attr[1])}</span></span>`;
+  const kind = m.kind || (m.notable ? "notable" : "minor");
+  return `<span class="sym">${SYMBOL[kind] || ""}</span><span class="${kind === "minor" ? "" : "notable"}">${escapeHtml(m.name)}</span>`;
+}
+function renderThen(missing) {
+  el("then").classList.toggle("hidden", !showThen || !missing.length);
+  if (!showThen) return;
+  const next = missing.slice(1, 1 + THEN_SHOWN);
+  let html = next.map((m, i) => `<li><span class="n">${i + 2}</span>${passiveHtml(m)}</li>`).join("")
+    || `<li class="toward">Nothing after this one for the stage.</li>`;
+  if (next.length && !missing.slice(0, 1 + THEN_SHOWN).some(isBig)) {
+    // On the same tree: the ascendancy's notables come after every main passive.
+    const last = next[next.length - 1];
+    const goal = missing.slice(1 + THEN_SHOWN).find(m => isBig(m) && !!m.ascendancy === !!last.ascendancy);
+    if (goal) html += `<li class="toward">heading for&nbsp;${passiveHtml(goal)}</li>`;
+  }
+  el("then-list").innerHTML = html;
 }
 
 // ---- move: unlock, drag the passive pill anywhere, lock ----
@@ -80,6 +109,13 @@ el("pill").addEventListener("mousedown", ev => {
   if (locked || ev.button !== 0) return;
   ev.preventDefault();
   window.__TAURI__.window.getCurrentWindow().startDragging().catch(() => {});
+});
+el("pill").title = "Click to see the next 5 passives after this one";
+el("pill").addEventListener("click", () => {
+  if (!locked) return;
+  showThen = !showThen;
+  localStorage.setItem("overlay-then", showThen ? "1" : "0");
+  renderThen(lastMissing);
 });
 
 el("skills-btn").addEventListener("click", () => {

@@ -50,7 +50,7 @@ It never touches the game. It reads the game's log file and Build Planner folder
 - A second-screen view of your skills, supports and next passives. Hover a notable to see what it does.
 
 **In game** (optional, Settings → In game)
-- A small overlay shows the next passive to take while Path of Exile 2 is in front, with a symbol for minor, major (notable) and keystone passives and the stat to pick on attribute nodes.
+- A small overlay shows the next passive to take while Path of Exile 2 is in front, with a symbol for minor, major (notable) and keystone passives and the stat to pick on attribute nodes. Click it to see the next 5 after that one (and the notable the path heads for), so you know which way you're going on the tree; click again to hide them.
 - Its **Skills** button opens the skills and supports for your current stage.
 - A chime plays when you take a passive on your plan (with a preview button in Settings).
 - Unlock it to drag it anywhere, then lock it: it stays there, even after a restart. It never takes focus from the game.
