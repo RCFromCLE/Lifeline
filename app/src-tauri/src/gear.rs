@@ -237,6 +237,7 @@ fn plan(
                     "base": s.base,
                     "name": s.name,
                     "stats": s.stats,
+                    "keys": s.stats.iter().map(|x| stat_key(x)).collect::<Vec<_>>(),
                     "goal": s.goal,
                     // A weapon goal without a base: the kind to look for.
                     "any": (s.slot == "Weapon 1" && s.base.is_none() && s.unique.is_none()).then(|| weapon.clone()).flatten(),
@@ -335,16 +336,42 @@ fn defence(archetype: Option<&Archetype>, end: &[Slot], data: Option<&GameData>)
     );
     let (found, from) = if from_guide.iter().any(|x| *x) { (from_guide, "guide") } else { (from_gear, "gear") };
     let layers: Vec<&str> = (0..3).filter(|&i| found[i]).map(|i| LAYERS[i].0).collect();
-    if layers.is_empty() {
+    // Nothing to go on at all: no guide and no gear.
+    if archetype.is_none() && end.is_empty() {
         return Value::Null;
     }
     let ci = archetype.is_some_and(|a| {
         a.keystones.iter().chain(&a.defences).any(|k| k.to_lowercase().contains("chaos inoculation"))
     });
+    // Which health to stack first: energy shield under Chaos Inoculation, or
+    // when the guide scales energy shield and never names life; else life.
+    // Life counts when the defences list it, or the guide's gear notes ask
+    // for it on gear ("life and resistances on everything else",
+    // "life-based"); Eternal Life or life recoup don't.
+    let notes = archetype
+        .map(|a| format!("{} {} {}", a.gear, a.summary, a.weaknesses.join(" ")).to_lowercase())
+        .unwrap_or_default();
+    let life_named = guide_text.iter().any(|d| {
+        let l = d.to_lowercase();
+        l == "life" || l.starts_with("life ") || l.contains("maximum life")
+    }) || ["life-based", "life and resist", "life and res ", "maximum life", "life on every", "life on all"]
+        .iter()
+        .any(|p| notes.contains(p));
+    let es_first = ci
+        || (found[2] && !life_named && !guide_text.is_empty())
+        || (guide_text.is_empty() && found[2] && {
+            // No guide: whichever the gear goals ask for more.
+            let count = |key: &str| end.iter().flat_map(|s| &s.stats).filter(|x| stat_key(x) == key).count();
+            count("es") > count("life")
+        });
     let pool = if ci {
         "Energy shield pool (Chaos Inoculation: life stays at 1)"
+    } else if es_first {
+        "Energy shield first, then life"
     } else if found[2] {
-        "Life and energy shield pool"
+        "Life first, then energy shield"
+    } else if layers.is_empty() {
+        "Life pool (the guide names no armour type)"
     } else {
         "Life pool"
     };
@@ -353,6 +380,7 @@ fn defence(archetype: Option<&Archetype>, end: &[Slot], data: Option<&GameData>)
         .map(|i| ["Strength", "Dexterity", "Intelligence"][i])
         .collect();
     let bases = match layers.len() {
+        0 => String::new(),
         1 | 2 => format!("{} bases ({})", layers.join("/"), attrs.join("/")),
         _ => "mixed armour bases".into(),
     };
@@ -366,7 +394,63 @@ fn defence(archetype: Option<&Archetype>, end: &[Slot], data: Option<&GameData>)
         })
         .take(4)
         .collect();
-    json!({"layers": layers, "pool": pool, "bases": bases, "extra": extra, "from": from})
+
+    // What to put on gear, in order: health, resistances, the rest of the
+    // health, the defence layers, then damage.
+    let mut order: Vec<Value> = Vec::new();
+    let mut push = |key: &str, label: &str, why: String| order.push(json!({"key": key, "label": label, "why": why}));
+    let base_for = |i: usize| format!("{} bases", ["Strength", "Dexterity", "Intelligence"][i]);
+    if es_first {
+        let all = if ci { " With Chaos Inoculation it's all your health: life doesn't count." } else { "" };
+        push("es", "Energy shield", format!("Flat and % energy shield on {}. Your health comes first.{all}", base_for(2)));
+    } else {
+        push("life", "Maximum life", "Flat +maximum Life on every armour piece, ring, amulet and belt. Your health comes first.".into());
+    }
+    let chaos = if ci { "Chaos Inoculation makes you immune to chaos, so skip chaos resistance." } else { "Chaos resistance after." };
+    push("res", "Resistances", format!("Fire, cold and lightning to the 75% cap. {chaos}"));
+    if es_first && !ci {
+        push("life", "Maximum life", "After energy shield and resistances.".into());
+    } else if !es_first && found[2] {
+        push("es", "Energy shield", format!("From {} and % energy shield rolls, after life and resistances.", base_for(2)));
+    }
+    for i in 0..2 {
+        if found[i] {
+            push(
+                ["armour", "evasion"][i],
+                LAYERS[i].0,
+                format!("Mostly from the base: wear {}. Flat and % {} rolls on top.", base_for(i), LAYERS[i].1),
+            );
+        }
+    }
+    push("damage", "Damage", "The weapon's damage and + skill levels. Elsewhere, only after the above.".into());
+    let first = order.first().map(|p| p["label"].clone()).unwrap_or(Value::Null);
+    json!({"layers": layers, "pool": pool, "bases": bases, "extra": extra, "from": from, "priorities": order, "first": first})
+}
+
+/// What a gear stat line is about, to sort it by priority: "life", "es",
+/// "res", "armour", "evasion", "damage" or "other" (movement speed, mana …).
+fn stat_key(text: &str) -> &'static str {
+    let t = text.to_lowercase();
+    let words: Vec<&str> = t.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).collect();
+    let has = |w: &str| words.contains(&w);
+    if t.contains("resist") || has("res") {
+        "res"
+    } else if t.contains("energy shield") || has("es") {
+        "es"
+    } else if has("life") && !["leech", "kill", "recoup", "flask"].iter().any(|w| t.contains(w)) {
+        "life"
+    } else if t.contains("armour") && !t.contains("break") {
+        "armour"
+    } else if t.contains("evasion") {
+        "evasion"
+    } else if ["damage", "phys", "lightning", "fire", "cold", "chaos", "attack speed", "cast speed", "crit", "skill", "spell", "projectile"]
+        .iter()
+        .any(|w| t.contains(w))
+    {
+        "damage"
+    } else {
+        "other"
+    }
 }
 
 #[cfg(test)]
@@ -398,6 +482,78 @@ mod tests {
         assert_eq!(d["layers"], json!(["Energy shield"]));
         assert_eq!(d["from"], "gear");
         assert_eq!(defence(None, &[], None), Value::Null);
+        // A guide that names no armour type still gets life, then resistances.
+        let d = defence(Some(&a(&["block", "leech"], &[])), &[], None);
+        assert_eq!(d["first"], "Maximum life");
+        assert_eq!(d["bases"], "");
+    }
+
+    #[test]
+    fn says_what_to_scale_first() {
+        let a = |defences: &[&str], keystones: &[&str]| Archetype {
+            defences: defences.iter().map(|s| s.to_string()).collect(),
+            keystones: keystones.iter().map(|s| s.to_string()).collect(),
+            ..Default::default()
+        };
+        let keys = |d: &Value| d["priorities"].as_array().unwrap().iter().map(|p| p["key"].as_str().unwrap().to_owned()).collect::<Vec<_>>();
+
+        // Armour and life: life, resistances, armour, damage.
+        let d = defence(Some(&a(&["life", "armour", "block"], &[])), &[], None);
+        assert_eq!(keys(&d), ["life", "res", "armour", "damage"]);
+        assert_eq!(d["first"], "Maximum life");
+
+        // Chaos Inoculation: energy shield first, life never.
+        let d = defence(Some(&a(&["evasion", "energy shield", "block"], &["Chaos Inoculation"])), &[], None);
+        assert_eq!(keys(&d), ["es", "res", "evasion", "damage"]);
+        assert!(d["priorities"][1]["why"].as_str().unwrap().contains("skip chaos resistance"));
+
+        // Life with some energy shield: life first, energy shield after resistances.
+        let d = defence(Some(&a(&["life", "evasion and energy shield hybrid"], &[])), &[], None);
+        assert_eq!(keys(&d), ["life", "res", "es", "evasion", "damage"]);
+        assert_eq!(d["pool"], "Life first, then energy shield");
+
+        // An energy shield guide that never names life: energy shield first.
+        let d = defence(Some(&a(&["energy shield", "ward"], &[])), &[], None);
+        assert_eq!(keys(&d), ["es", "res", "life", "damage"]);
+        // … unless its gear notes ask for life on gear; Eternal Life doesn't count.
+        let mut b = a(&["evasion", "energy_shield"], &[]);
+        b.gear = "pure energy shield helmet, life and resistances on everything else".into();
+        assert_eq!(defence(Some(&b), &[], None)["first"], "Maximum life");
+        b.gear = "a large energy shield pool with Eternal Life".into();
+        assert_eq!(defence(Some(&b), &[], None)["first"], "Energy shield");
+    }
+
+    /// Every showcase build gets an order to scale its gear in, and CI builds
+    /// stack energy shield first.
+    #[test]
+    fn every_catalog_build_says_what_to_scale_first() {
+        let mut firsts = std::collections::BTreeMap::new();
+        let mut none = Vec::new();
+        for a in lifeline_model::catalog::bundled() {
+            let d = defence(Some(&a), &[], None);
+            match d["first"].as_str() {
+                Some(f) => *firsts.entry(f.to_owned()).or_insert(0) += 1,
+                None => none.push(a.id.clone()),
+            }
+            if a.keystones.iter().any(|k| k == "Chaos Inoculation") {
+                assert_eq!(d["first"], "Energy shield", "{}", a.id);
+            }
+        }
+        println!("first: {firsts:?}");
+        assert!(none.is_empty(), "every build gets an order: {none:?}");
+    }
+
+    #[test]
+    fn sorts_gear_stats_by_what_they_do() {
+        assert_eq!(stat_key("+80 to maximum Life"), "life");
+        assert_eq!(stat_key("fire/cold/lightning res"), "res");
+        assert_eq!(stat_key("% ES"), "es");
+        assert_eq!(stat_key("armour"), "armour");
+        assert_eq!(stat_key("armour break"), "other");
+        assert_eq!(stat_key("flat phys/lightning"), "damage");
+        assert_eq!(stat_key("+1 melee skills"), "damage");
+        assert_eq!(stat_key("life leech"), "other");
+        assert_eq!(stat_key("30% movement speed"), "other");
     }
 
     #[test]

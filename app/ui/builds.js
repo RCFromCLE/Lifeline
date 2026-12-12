@@ -531,8 +531,9 @@ function renderCurrent(v) {
   // What the build scales to survive (armour, evasion or energy shield).
   invoke("gear_plan").then(g => {
     const d = g?.defence, el = $("cur-def");
-    if (!el || !d?.layers?.length || CURRENT !== v) return;
-    el.innerHTML = `<span class="cd-k">Scales</span> <b>${d.layers.map(esc).join(" + ")}</b> · ${esc(d.pool)} · wear ${esc(d.bases)}`;
+    if (!el || !d?.priorities?.length || CURRENT !== v) return;
+    const order = (d.priorities || []).map(p => p.label);
+    el.innerHTML = `<span class="cd-k">Gear first</span> <b>${esc(order[0] || "")}</b>${order.length > 1 ? `, then ${order.slice(1).map(esc).join(", then ")}` : ""}${d.bases ? ` · wear ${esc(d.bases)}` : ""}`;
   }).catch(() => {});
   // Stage chips show that stage on the tree.
   $("cur-card").querySelectorAll(".cstage").forEach(c => c.addEventListener("click", () => {

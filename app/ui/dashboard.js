@@ -136,12 +136,25 @@ function itemArt(icon, cls = "") {
     : "";
 }
 const setupText = f => [f.weapon, f.offhand].filter(Boolean).join(" + ");
-/** "Scales Armour · Life · wear Armour bases (Strength) · also block". */
+/** What to put on gear, in order (life or energy shield first), with what
+ *  the build scales and the bases to wear. */
 function defenceHtml(d) {
-  if (!d?.layers?.length) return "";
-  return `<div class="g-def"><span class="g-k">Scales</span><b>${d.layers.map(esc).join(" + ")}</b>
-    <span>${esc(d.pool)}</span><span>Wear ${esc(d.bases)}</span>
-    ${d.extra?.length ? `<span class="g-dx">Also ${d.extra.map(esc).join(", ")}</span>` : ""}</div>`;
+  if (!d?.priorities?.length) return "";
+  const list = (d.priorities || []).map((p, i) =>
+    `<li class="k-${esc(p.key)}"><span class="g-pn">${i + 1}</span><div><b>${esc(p.label)}</b><span class="g-pw">${esc(p.why)}</span></div></li>`).join("");
+  return `<div class="g-prio"><div class="g-ph"><span class="g-k">Scale on your gear, in this order</span>
+      <span class="g-pool">${esc(d.pool)}${d.bases ? ` · wear ${esc(d.bases)}` : ""}</span></div>
+    <ol>${list}</ol>
+    ${d.extra?.length ? `<div class="g-dx">The build also uses ${d.extra.map(esc).join(", ")}</div>` : ""}</div>`;
+}
+/** A slot's stats, most important first (the order above), coloured by kind. */
+function statChips(x) {
+  const rank = Object.fromEntries((GEAR?.defence?.priorities || []).map((p, i) => [p.key, i]));
+  const of = k => rank[k] ?? 50;
+  const all = x.stats.map((t, i) => ({ t, k: x.keys?.[i] || "other", i }))
+    .sort((a, b) => of(a.k) - of(b.k) || a.i - b.i);
+  return all.slice(0, STATS_SHOWN).map(s => `<span class="g-st k-${esc(s.k)}">${esc(s.t)}</span>`).join("")
+    + (all.length > STATS_SHOWN ? `<span class="g-more">+${all.length - STATS_SHOWN} more</span>` : "");
 }
 
 function renderGear() {
@@ -199,8 +212,7 @@ function renderGear() {
     const title = x.unique ? `<span class="g-u">${esc(x.unique)}</span>`
       : x.name ? `${esc(x.name)}${x.base ? ` <span class="g-b">${esc(x.base)}</span>` : ""}`
       : x.base ? esc(x.base) : `<span class="g-any">Any ${esc((x.any || x.slot).toLowerCase())}</span>`;
-    const stats = x.stats.slice(0, STATS_SHOWN).map(t => `<span class="g-st">${esc(t)}</span>`).join("")
-      + (x.stats.length > STATS_SHOWN ? `<span class="g-more">+${x.stats.length - STATS_SHOWN} more</span>` : "");
+    const stats = statChips(x);
     return `<li class="${x.new ? "new" : ""}" title="${esc([x.unique || x.name || x.base || x.slot, ...x.stats].join("\n"))}">
       <span class="g-art">${itemArt(x.icon) || `<span class="g-glyph">${esc(x.slot[0])}</span>`}</span>
       <div class="g-it"><span class="g-sl">${esc(x.slot)}${x.new ? ` <span class="g-new">change</span>` : ""}</span>
