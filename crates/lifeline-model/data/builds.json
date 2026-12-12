@@ -3127,7 +3127,7 @@
     "class": "Ranger",
     "ascendancy": "Pathfinder",
     "name": "Ice Shot Pathfinder",
-    "summary": "The same Ice Shot / Tornado Shot / Snipe bow kit as the Deadeye, but on Pathfinder for defence: Sustainable Practices turns about 30k evasion into roughly 60% elemental damage reduction, and Relentless Pursuit and Running Assault remove slows and heavy stuns while sprinting. This is the most common Pathfinder on the HC ladder and the top Pathfinder by level.",
+    "summary": "aer0's 1.0 Ice Shot bow kit on the Pathfinder instead of the Deadeye, for hardcore. Ice Shot clears and freezes; Freezing Mark, Freezing Salvo and Ice-Tipped Arrows build Freeze on bosses, and a perfectly timed Snipe cashes it in. The Pathfinder trades the Deadeye's extra projectile and mirage for defence: Sustainable Practices makes 60% of your Evasion also reduce elemental damage (up from 50% in 1.0), Relentless Pursuit stops slows from slowing you, and Running Assault stops heavy stuns while sprinting. No 1.0 Ice Shot Pathfinder guide was published at launch, so the Pathfinder half is Lifeline's choice, not a creator's.",
     "style": [
       "ranged"
     ],
@@ -3138,17 +3138,18 @@
     ],
     "defences": [
       "evasion",
-      "energy_shield",
-      "life"
+      "deflection",
+      "life",
+      "freeze"
     ],
     "ratings": {
       "damage": 4,
       "tankiness": 4,
       "clear_speed": 5,
-      "bossing": 4,
-      "budget": 2,
-      "complexity": 3,
-      "hardcore": 5
+      "bossing": 3,
+      "budget": 3,
+      "complexity": 4,
+      "hardcore": 4
     },
     "main_skill": "Ice Shot",
     "skills": [
@@ -3157,55 +3158,45 @@
         "supports": [
           "Elemental Armament II",
           "Ice Bite II",
-          "Fork",
-          "Rakiata's Flow",
-          "Garukhan's Resolve"
-        ]
-      },
-      {
-        "gem": "Tornado Shot",
-        "supports": [
-          "Overabundance II",
-          "Prolonged Duration II",
+          "Ricochet II",
           "Rapid Attacks II",
-          "Blinding Potency"
+          "Cold Attunement"
         ]
       },
       {
         "gem": "Snipe",
         "supports": [
+          "Window of Opportunity II",
           "Concentrated Area",
           "Elemental Armament II",
           "Elemental Focus",
-          "Window of Opportunity I"
-        ]
-      },
-      {
-        "gem": "Freezing Mark",
-        "supports": [
-          "Charged Mark",
-          "Eternal Mark",
-          "Mark of Siphoning II",
-          "Prolonged Duration II"
+          "Rakiata's Flow"
         ]
       },
       {
         "gem": "Ice-Tipped Arrows",
         "supports": [
-          "Elemental Armament II",
           "Magnified Area II",
+          "Elemental Armament II",
           "Short Fuse I",
-          "Cooldown Recovery II"
+          "Longshot II"
         ]
       },
       {
-        "gem": "Herald of Ice",
+        "gem": "Tornado Shot",
         "supports": [
-          "Elemental Armament II",
-          "Cold Attunement",
-          "Magnified Area II",
-          "Longshot II",
-          "Elemental Focus"
+          "Prolonged Duration II",
+          "Overabundance II",
+          "Durability I"
+        ]
+      },
+      {
+        "gem": "Freezing Mark",
+        "supports": [
+          "Mark of Siphoning II",
+          "Charged Mark",
+          "Prolonged Duration II",
+          "Eternal Mark"
         ]
       },
       {
@@ -3213,21 +3204,40 @@
         "supports": [
           "Cooldown Recovery II",
           "Perpetual Charge",
+          "Heightened Charges",
           "Rapid Casting II"
+        ]
+      },
+      {
+        "gem": "Herald of Ice",
+        "supports": [
+          "Magnified Area II",
+          "Cold Attunement",
+          "Longshot II",
+          "Elemental Armament II",
+          "Elemental Focus"
         ]
       },
       {
         "gem": "Wind Dancer",
         "supports": [
           "Blinding Potency",
-          "Maim",
-          "Knockback"
+          "Pin",
+          "Knockback",
+          "Vitality I"
         ]
       },
       {
-        "gem": "Ghost Dance",
+        "gem": "Projected Mirage",
         "supports": [
           "Cooldown Recovery II"
+        ]
+      },
+      {
+        "gem": "Escape Shot",
+        "supports": [
+          "Cold Attunement",
+          "Freeze"
         ]
       }
     ],
@@ -3235,114 +3245,915 @@
       {
         "gem": "Lightning Arrow",
         "supports": [
-          "Elemental Armament I",
-          "Rapid Attacks I"
+          "Rapid Attacks I",
+          "Elemental Armament I"
         ]
       },
       {
-        "gem": "Lightning Rod",
+        "gem": "Escape Shot",
         "supports": [
-          "Magnified Area I"
+          "Cold Attunement",
+          "Freeze"
+        ]
+      },
+      {
+        "gem": "Frost Bomb",
+        "supports": []
+      },
+      {
+        "gem": "Stormcaller Arrow",
+        "supports": [
+          "Lightning Attunement"
         ]
       },
       {
         "gem": "Freezing Salvo",
         "supports": [
+          "Cold Attunement",
           "Ice Bite I"
+        ]
+      },
+      {
+        "gem": "Snipe",
+        "supports": [
+          "Window of Opportunity I",
+          "Burgeon I"
         ]
       },
       {
         "gem": "Ice Shot",
         "supports": [
           "Elemental Armament I",
-          "Fork",
           "Rapid Attacks I"
         ]
       }
     ],
     "keystones": [],
     "key_passives": [
+      "Honed Instincts",
+      "Vile Wounds",
+      "Primal Sundering",
+      "Harness the Elements",
+      "Escape Velocity",
+      "Agile Succession",
+      "Storm Swell",
+      "Hail",
+      "Catalysis",
+      "Maiming Strike",
+      "Acceleration",
+      "Marked for Sickness",
+      "Marked for Death",
+      "Coming Calamity",
+      "Deep Freeze",
+      "Catlike Agility",
+      "Blur",
       "Beastial Skin",
-      "Trained Deflection",
-      "Spectral Ward",
-      "Step Like Mist",
-      "Flow Like Water",
-      "Shimmering",
-      "Mindful Awareness"
+      "The Wild Cat",
+      "Enhanced Reflexes",
+      "Kite Runner",
+      "Quick Fingers"
     ],
     "ascendancy_passives": [
-      "Sustainable Practices",
-      "Path Seeker",
       "Relentless Pursuit",
-      "Running Assault"
+      "Sustainable Practices",
+      "Running Assault",
+      "Path Seeker"
     ],
     "key_uniques": [
+      "Hyrri's Ire",
       "Cadiro's Gambit"
     ],
-    "gear": "Physical/crit bow and Cadiro's Gambit quiver, same as the Deadeye version. Stack evasion as high as possible (25-30k+), because Sustainable Practices converts it into elemental damage reduction; use hybrid evasion/ES armour and cap resistances.",
+    "gear": "Campaign (aer0): life and resistances on everything; flat damage of any type on rings, quiver and gloves; a new bow every 5-10 levels, physical and cold first. His campaign bow has % physical damage, added cold damage and +2 to projectile skill levels. Endgame: evasion on every armour piece, then Deflection Rating on helmet, gloves and boots (the planner's pieces roll 15-23% of Evasion as Deflection), movement speed on boots above all else, +projectile skill levels on bow, quiver and amulet, and Spirit on the amulet. Hyrri's Ire (level 73 Adorned Coat) doubles Evasion while you have not been hit recently and is immune to Bleeding; with Beastial Skin and Sustainable Practices it is the body armour to aim for. Cadiro's Gambit (level 66) is aer0's endgame clear quiver, but 1.0 cut it: Diamond Arrows now roll Critical Hit chance twice instead of always crit, and Crescendo Arrows lost their damage per chain. Two bows and two quivers later: Ice Shot on set I with Cadiro's, Snipe on set II with a rare damage quiver. Charms (planner): against Freeze, Stun and Slow.",
     "strengths": [
-      "Best elemental mitigation available to Ranger (evasion also reduces elemental damage)",
-      "Freeze crowd control plus immunity to slows and to heavy stun while sprinting",
-      "Top Pathfinder on the HC ladder"
+      "Freeze is the defence: Ice Shot has 25% more Freeze buildup and frozen enemies cannot act",
+      "Sustainable Practices (60% of Evasion also reduces elemental damage) plus Beastial Skin, The Wild Cat and Enhanced Reflexes stacks Evasion, Deflection and elemental mitigation on one stat",
+      "Relentless Pursuit: slows (chill, hinder, slowing ground) do not slow you. Running Assault: no heavy stuns while sprinting and 40% less movement penalty while using skills",
+      "Ranged, and 1.0 halved Ice Shot's movement penalty (20%, was 40%), so you can keep moving while you fire",
+      "No unique is needed to start; the skill and support list comes from a 1.0 planner by an Ice Shot specialist"
     ],
     "weaknesses": [
-      "Less damage than Deadeye (no extra projectile or Point Blank)",
-      "Physical and chaos hits still only checked by evasion",
-      "Snipe bossing requires standing still"
+      "No 1.0 Ice Shot Pathfinder guide existed at launch. Skills, supports, main tree and gear follow aer0's 1.0 Deadeye planner; the ascendancy order and the defensive endgame passives are Lifeline's choice for hardcore",
+      "Less damage than the Deadeye: no Endless Munitions, Point Blank or Mirage Deadeye. Projected Mirage (60 Spirit) is the stand-in",
+      "Physical and chaos hits are only met by Evasion and Deflection; there is no armour, block or energy shield",
+      "Snipe does no damage outside the Perfect Timing window, and 1.0 cut its explosion (484-2337%, was 764-3067%) and removed its bonus against unique enemies",
+      "Many buttons: Ice Shot, Snipe, Barrage, Freezing Salvo, Freezing Mark, Ice-Tipped Arrows, Tornado Shot, Escape Shot",
+      "aer0's guide was still marked \"in the process of being updated for 1.0\" on launch day; parts of its text are pre-1.0 (it says 9 shards, 1.0 fires 7, and that quality adds damage, which in 1.0 reduces the movement penalty instead)",
+      "Pin II and Overreach from the planner can no longer be obtained in 1.0 and are left out",
+      "Lifeline's game data (RePoE) was still on 0.5.5 when this was written, so the 1.0 gem names here were checked against poe2db's 1.0 data instead"
     ],
     "league_start": true,
     "sources": [
-      "https://poe.ninja/poe2/builds/hc-forbidden-rites",
+      "https://maxroll.gg/poe2/planner/3511pr0g",
       "https://maxroll.gg/poe2/build-guides/ice-shot-deadeye-build-guide",
-      "https://timesaver.gg/tools/poe-2/ascendancy/ranger"
+      "https://poe2db.tw/us/Pathfinder",
+      "https://poe2db.tw/us/Ice_Shot",
+      "https://poe2db.tw/us/Snipe",
+      "https://poe2db.tw/us/Tornado_Shot",
+      "https://poe2db.tw/us/Freezing_Mark",
+      "https://poe2db.tw/us/Ice-Tipped_Arrows",
+      "https://poe2db.tw/us/Freezing_Salvo",
+      "https://poe2db.tw/us/Barrage",
+      "https://poe2db.tw/us/Herald_of_Ice",
+      "https://poe2db.tw/us/Wind_Dancer",
+      "https://poe2db.tw/us/Projected_Mirage",
+      "https://poe2db.tw/us/Hyrris_Ire",
+      "https://poe2db.tw/us/Cadiros_Gambit",
+      "https://poe2db.tw/us/Overreach",
+      "https://poe2db.tw/us/Pin_II",
+      "https://poe2db.tw/us/Version_1.0.0",
+      "https://www.poebuilds.cc/poe2/pathfinder"
+    ],
+    "videos": [],
+    "act_plan": [
+      {
+        "stage": "Act 1",
+        "levels": "1-17",
+        "skills": [
+          {
+            "gem": "Lightning Arrow",
+            "supports": [
+              "Rapid Attacks I"
+            ],
+            "from_level": 1,
+            "note": "Main clear until Ice Shot. Elemental Armament I joins when you find one."
+          },
+          {
+            "gem": "Escape Shot",
+            "supports": [
+              "Cold Attunement"
+            ],
+            "from_level": 1,
+            "note": "Leap back and freeze what was chasing you. aer0: aim behind you to jump forward."
+          },
+          {
+            "gem": "Frost Bomb",
+            "supports": [],
+            "from_level": 1,
+            "note": "Elemental Exposure on packs and bosses for the first levels."
+          },
+          {
+            "gem": "Stormcaller Arrow",
+            "supports": [
+              "Lightning Attunement"
+            ],
+            "from_level": 6,
+            "note": "Single target until Snipe takes over."
+          },
+          {
+            "gem": "Freezing Salvo",
+            "supports": [
+              "Cold Attunement",
+              "Ice Bite I"
+            ],
+            "from_level": 6,
+            "note": "Fires once per Seal it has stored. Pair with Escape Shot: its Ice Fragments let Salvo hit again."
+          },
+          {
+            "gem": "Snipe",
+            "supports": [
+              "Window of Opportunity I",
+              "Burgeon I"
+            ],
+            "from_level": 6,
+            "note": "Only on frozen bosses. Release inside the Perfect Timing window; outside it the shot does nothing."
+          },
+          {
+            "gem": "Herald of Ice",
+            "supports": [],
+            "from_level": 10,
+            "note": "Needs 30 Spirit. Frozen enemies you shatter explode."
+          },
+          {
+            "gem": "Ice Shot",
+            "supports": [
+              "Elemental Armament I",
+              "Rapid Attacks I"
+            ],
+            "from_level": 14,
+            "note": "Tier 5 gem, level 14: swap to it when you cut your first one. It fires 7 shards in 1.0."
+          }
+        ],
+        "companions": "",
+        "passives": [
+          "Honed Instincts",
+          "Vile Wounds",
+          "Primal Sundering"
+        ],
+        "ascendancy": [],
+        "gear": "Any bow with the most damage; flat damage on rings, gloves and quiver; life and resistances everywhere else.",
+        "notes": "aer0's opening: Lightning Arrow and Escape Shot (Bow Shot costs no mana for the first levels), Ice Shot at 14. Attribute nodes: enough Dexterity and Intelligence for gems and gear, the rest Strength for life. Controller: Ice Shot and Lightning Arrow aim at what you face; Escape Shot jumps away from where you aim, so pull the stick toward the enemy to jump back."
+      },
+      {
+        "stage": "Act 2",
+        "levels": "17-32",
+        "skills": [
+          {
+            "gem": "Ice Shot",
+            "supports": [
+              "Elemental Armament II",
+              "Rapid Attacks I",
+              "Cold Attunement"
+            ],
+            "from_level": 17,
+            "note": "Main skill. The planner's third support here is Gambleshot, which is tier 3; Cold Attunement holds the slot until Act 3."
+          },
+          {
+            "gem": "Snipe",
+            "supports": [
+              "Window of Opportunity I",
+              "Concentrated Area",
+              "Elemental Armament I"
+            ],
+            "from_level": 17,
+            "note": "Bosses only, after they freeze."
+          },
+          {
+            "gem": "Freezing Salvo",
+            "supports": [
+              "Cold Attunement",
+              "Ice Bite I"
+            ],
+            "from_level": 17,
+            "note": "Unchanged."
+          },
+          {
+            "gem": "Escape Shot",
+            "supports": [
+              "Cold Attunement",
+              "Freeze"
+            ],
+            "from_level": 17,
+            "note": "Freeze added."
+          },
+          {
+            "gem": "Barrage",
+            "supports": [
+              "Perpetual Charge"
+            ],
+            "from_level": 17,
+            "note": "Empowers your next bow attack to repeat. Use it before Snipe."
+          },
+          {
+            "gem": "Freezing Mark",
+            "supports": [
+              "Prolonged Duration I"
+            ],
+            "from_level": 22,
+            "note": "Mark the boss: it freezes faster, and freezing it gives you extra cold damage."
+          },
+          {
+            "gem": "Herald of Ice",
+            "supports": [
+              "Cold Attunement",
+              "Magnified Area I"
+            ],
+            "from_level": 17,
+            "note": "Supports added."
+          }
+        ],
+        "companions": "",
+        "passives": [
+          "Harness the Elements",
+          "Escape Velocity",
+          "Blinding Strike",
+          "Agile Succession"
+        ],
+        "ascendancy": [
+          "Relentless Pursuit"
+        ],
+        "gear": "Bow upgrades every few levels: physical and cold damage first. Life and resistances on armour.",
+        "notes": "First ascendancy (Trial of the Sekhemas, area level 22): Relentless Pursuit, through the Skill Speed node. Slows do not slow you, which is what gets bow players caught on hardcore. Lifeline's choice; no 1.0 Pathfinder Ice Shot guide gives an order."
+      },
+      {
+        "stage": "Act 3",
+        "levels": "31-48",
+        "skills": [
+          {
+            "gem": "Ice Shot",
+            "supports": [
+              "Elemental Armament II",
+              "Cold Attunement",
+              "Gambleshot"
+            ],
+            "from_level": 31,
+            "note": "Gambleshot (tier 3): projectiles randomly fork, chain or pierce. The planner's fourth support, Rapid Attacks II, waits for the fourth socket."
+          },
+          {
+            "gem": "Snipe",
+            "supports": [
+              "Window of Opportunity I",
+              "Concentrated Area",
+              "Elemental Armament II"
+            ],
+            "from_level": 31,
+            "note": "Elemental Armament II."
+          },
+          {
+            "gem": "Freezing Salvo",
+            "supports": [
+              "Cold Attunement",
+              "Ice Bite I",
+              "Freeze"
+            ],
+            "from_level": 31,
+            "note": "Freeze added."
+          },
+          {
+            "gem": "Ice-Tipped Arrows",
+            "supports": [
+              "Cold Attunement",
+              "Magnified Area I",
+              "Elemental Armament II"
+            ],
+            "from_level": 31,
+            "note": "Level 31. Your next bow attacks turn cold and burst into Ice Fragments. Use it on cooldown."
+          },
+          {
+            "gem": "Barrage",
+            "supports": [
+              "Perpetual Charge",
+              "Cooldown Recovery II"
+            ],
+            "from_level": 31,
+            "note": "Cooldown Recovery II added."
+          },
+          {
+            "gem": "Freezing Mark",
+            "supports": [
+              "Prolonged Duration I"
+            ],
+            "from_level": 31,
+            "note": "Unchanged."
+          },
+          {
+            "gem": "Herald of Ice",
+            "supports": [
+              "Cold Attunement"
+            ],
+            "from_level": 31,
+            "note": "The planner pairs it with Overreach, which can no longer be obtained in 1.0."
+          },
+          {
+            "gem": "Wind Dancer",
+            "supports": [
+              "Pin",
+              "Pinned"
+            ],
+            "from_level": 31,
+            "note": "Needs another 30 Spirit. More Evasion; its wave pins and blinds."
+          },
+          {
+            "gem": "Escape Shot",
+            "supports": [
+              "Cold Attunement",
+              "Freeze"
+            ],
+            "from_level": 31,
+            "note": "Unchanged."
+          },
+          {
+            "gem": "Tornado Shot",
+            "supports": [
+              "Overabundance I"
+            ],
+            "from_level": 41,
+            "note": "Level 41. Shoot Ice Shot through the tornado: it spits copies of your arrows."
+          }
+        ],
+        "companions": "",
+        "passives": [
+          "Storm Swell",
+          "Hail",
+          "Catalysis",
+          "Maiming Strike",
+          "Acceleration"
+        ],
+        "ascendancy": [
+          "Sustainable Practices"
+        ],
+        "gear": "Evasion bases now. Cap fire, cold and lightning resistance before Act 4.",
+        "notes": "Second ascendancy (Trial of Chaos, level 38): Sustainable Practices, through the Evasion node. 60% of your Evasion also reduces elemental damage, and it keeps growing with every evasion piece. Bind Snipe to weapon set II and Ice Shot to set I in the Skills panel; aer0 runs two bows and two quivers later."
+      },
+      {
+        "stage": "Act 4",
+        "levels": "47-58",
+        "skills": [
+          {
+            "gem": "Ice Shot",
+            "supports": [
+              "Elemental Armament II",
+              "Cold Attunement",
+              "Gambleshot",
+              "Rapid Attacks II"
+            ],
+            "from_level": 47,
+            "note": "Rapid Attacks II added (planner, level 31 to maps)."
+          },
+          {
+            "gem": "Snipe",
+            "supports": [
+              "Window of Opportunity I",
+              "Concentrated Area",
+              "Elemental Armament II",
+              "Elemental Focus"
+            ],
+            "from_level": 47,
+            "note": "Elemental Focus added."
+          },
+          {
+            "gem": "Freezing Salvo",
+            "supports": [
+              "Cold Attunement",
+              "Ice Bite I",
+              "Elemental Armament II",
+              "Freeze"
+            ],
+            "from_level": 47,
+            "note": "Planner, level 31 to maps."
+          },
+          {
+            "gem": "Ice-Tipped Arrows",
+            "supports": [
+              "Magnified Area II",
+              "Elemental Armament II",
+              "Short Fuse I",
+              "Longshot II"
+            ],
+            "from_level": 47,
+            "note": "The planner's endgame supports."
+          },
+          {
+            "gem": "Tornado Shot",
+            "supports": [
+              "Overabundance II",
+              "Prolonged Duration II",
+              "Durability I"
+            ],
+            "from_level": 47,
+            "note": "Two tornadoes up at once."
+          },
+          {
+            "gem": "Freezing Mark",
+            "supports": [
+              "Mark of Siphoning II",
+              "Prolonged Duration II",
+              "Eternal Mark"
+            ],
+            "from_level": 47,
+            "note": "Planner endgame supports, minus the tier 5 Charged Mark."
+          },
+          {
+            "gem": "Barrage",
+            "supports": [
+              "Cooldown Recovery II",
+              "Perpetual Charge",
+              "Heightened Charges",
+              "Rapid Casting II"
+            ],
+            "from_level": 47,
+            "note": "The planner's endgame supports."
+          },
+          {
+            "gem": "Herald of Ice",
+            "supports": [
+              "Cold Attunement",
+              "Magnified Area II",
+              "Longshot II",
+              "Elemental Focus"
+            ],
+            "from_level": 47,
+            "note": "The planner's endgame supports minus one socket."
+          },
+          {
+            "gem": "Wind Dancer",
+            "supports": [
+              "Pin",
+              "Pinned",
+              "Knockback",
+              "Vitality I"
+            ],
+            "from_level": 47,
+            "note": "Knockback and Vitality I added."
+          },
+          {
+            "gem": "Escape Shot",
+            "supports": [
+              "Cold Attunement",
+              "Freeze"
+            ],
+            "from_level": 47,
+            "note": "Keep it: your emergency exit that also freezes where you jumped from."
+          }
+        ],
+        "companions": "",
+        "passives": [
+          "Marked for Sickness",
+          "Marked for Death",
+          "Feathered Fletching",
+          "Coming Calamity"
+        ],
+        "ascendancy": [],
+        "gear": "Bow with added cold and +projectile skill levels. Movement speed on boots.",
+        "notes": "Four supports per skill now. Marked for Death gives Culling Strike against your Freezing Mark target. There are no ascendancy trials in Acts 4-6."
+      },
+      {
+        "stage": "Act 5",
+        "levels": "57-62",
+        "skills": [
+          {
+            "gem": "Ice Shot",
+            "supports": [
+              "Elemental Armament II",
+              "Cold Attunement",
+              "Gambleshot",
+              "Rapid Attacks II"
+            ],
+            "from_level": 55,
+            "note": "Rapid Attacks II added (planner, level 31 to maps)."
+          },
+          {
+            "gem": "Snipe",
+            "supports": [
+              "Window of Opportunity II",
+              "Concentrated Area",
+              "Elemental Armament II",
+              "Elemental Focus"
+            ],
+            "from_level": 55,
+            "note": "Window of Opportunity II: 45% more damage with Perfect Timing in 1.0, with a shorter window."
+          },
+          {
+            "gem": "Freezing Salvo",
+            "supports": [
+              "Cold Attunement",
+              "Ice Bite I",
+              "Elemental Armament II",
+              "Freeze"
+            ],
+            "from_level": 55,
+            "note": "Planner, level 31 to maps."
+          },
+          {
+            "gem": "Ice-Tipped Arrows",
+            "supports": [
+              "Magnified Area II",
+              "Elemental Armament II",
+              "Short Fuse I",
+              "Longshot II"
+            ],
+            "from_level": 55,
+            "note": "The planner's endgame supports."
+          },
+          {
+            "gem": "Tornado Shot",
+            "supports": [
+              "Overabundance II",
+              "Prolonged Duration II",
+              "Durability I"
+            ],
+            "from_level": 55,
+            "note": "Two tornadoes up at once."
+          },
+          {
+            "gem": "Freezing Mark",
+            "supports": [
+              "Mark of Siphoning II",
+              "Charged Mark",
+              "Prolonged Duration II",
+              "Eternal Mark"
+            ],
+            "from_level": 55,
+            "note": "Charged Mark (tier 5) added."
+          },
+          {
+            "gem": "Barrage",
+            "supports": [
+              "Cooldown Recovery II",
+              "Perpetual Charge",
+              "Heightened Charges",
+              "Rapid Casting II"
+            ],
+            "from_level": 55,
+            "note": "The planner's endgame supports."
+          },
+          {
+            "gem": "Herald of Ice",
+            "supports": [
+              "Cold Attunement",
+              "Magnified Area II",
+              "Longshot II",
+              "Elemental Focus"
+            ],
+            "from_level": 55,
+            "note": "The planner's endgame supports minus one socket."
+          },
+          {
+            "gem": "Wind Dancer",
+            "supports": [
+              "Blinding Potency",
+              "Pin",
+              "Knockback",
+              "Vitality I"
+            ],
+            "from_level": 55,
+            "note": "Blinding Potency (tier 5) replaces Pinned, as in the planner's endgame."
+          },
+          {
+            "gem": "Escape Shot",
+            "supports": [
+              "Cold Attunement",
+              "Freeze"
+            ],
+            "from_level": 55,
+            "note": "Keep it: your emergency exit that also freezes where you jumped from."
+          }
+        ],
+        "companions": "",
+        "passives": [
+          "Deep Freeze",
+          "Catlike Agility"
+        ],
+        "ascendancy": [],
+        "gear": "Evasion on every armour piece. Start looking for Deflection Rating on helmet, gloves and boots.",
+        "notes": "Area levels 54-60. Tier 5 supports from here: Window of Opportunity II on Snipe, Charged Mark, Blinding Potency on Wind Dancer. Deep Freeze: frozen enemies have -8% cold resistance."
+      },
+      {
+        "stage": "Act 6",
+        "levels": "61-66",
+        "skills": [
+          {
+            "gem": "Ice Shot",
+            "supports": [
+              "Elemental Armament II",
+              "Cold Attunement",
+              "Gambleshot",
+              "Rapid Attacks II"
+            ],
+            "from_level": 55,
+            "note": "Rapid Attacks II added (planner, level 31 to maps)."
+          },
+          {
+            "gem": "Snipe",
+            "supports": [
+              "Window of Opportunity II",
+              "Concentrated Area",
+              "Elemental Armament II",
+              "Elemental Focus"
+            ],
+            "from_level": 55,
+            "note": "Window of Opportunity II: 45% more damage with Perfect Timing in 1.0, with a shorter window."
+          },
+          {
+            "gem": "Freezing Salvo",
+            "supports": [
+              "Cold Attunement",
+              "Ice Bite I",
+              "Elemental Armament II",
+              "Freeze"
+            ],
+            "from_level": 55,
+            "note": "Planner, level 31 to maps."
+          },
+          {
+            "gem": "Ice-Tipped Arrows",
+            "supports": [
+              "Magnified Area II",
+              "Elemental Armament II",
+              "Short Fuse I",
+              "Longshot II"
+            ],
+            "from_level": 55,
+            "note": "The planner's endgame supports."
+          },
+          {
+            "gem": "Tornado Shot",
+            "supports": [
+              "Overabundance II",
+              "Prolonged Duration II",
+              "Durability I"
+            ],
+            "from_level": 55,
+            "note": "Two tornadoes up at once."
+          },
+          {
+            "gem": "Freezing Mark",
+            "supports": [
+              "Mark of Siphoning II",
+              "Charged Mark",
+              "Prolonged Duration II",
+              "Eternal Mark"
+            ],
+            "from_level": 55,
+            "note": "Charged Mark (tier 5) added."
+          },
+          {
+            "gem": "Barrage",
+            "supports": [
+              "Cooldown Recovery II",
+              "Perpetual Charge",
+              "Heightened Charges",
+              "Rapid Casting II"
+            ],
+            "from_level": 55,
+            "note": "The planner's endgame supports."
+          },
+          {
+            "gem": "Herald of Ice",
+            "supports": [
+              "Cold Attunement",
+              "Magnified Area II",
+              "Longshot II",
+              "Elemental Focus"
+            ],
+            "from_level": 55,
+            "note": "The planner's endgame supports minus one socket."
+          },
+          {
+            "gem": "Wind Dancer",
+            "supports": [
+              "Blinding Potency",
+              "Pin",
+              "Knockback",
+              "Vitality I"
+            ],
+            "from_level": 55,
+            "note": "Blinding Potency (tier 5) replaces Pinned, as in the planner's endgame."
+          },
+          {
+            "gem": "Escape Shot",
+            "supports": [
+              "Cold Attunement",
+              "Freeze"
+            ],
+            "from_level": 55,
+            "note": "Keep it: your emergency exit that also freezes where you jumped from."
+          }
+        ],
+        "companions": "",
+        "passives": [
+          "Blur"
+        ],
+        "ascendancy": [],
+        "gear": "Cap resistances and fill every slot with life before maps. Charms against Freeze, Stun and Slow.",
+        "notes": "Area levels 61-64; the campaign ends here."
+      },
+      {
+        "stage": "Endgame",
+        "levels": "65+",
+        "skills": [
+          {
+            "gem": "Ice Shot",
+            "supports": [
+              "Elemental Armament II",
+              "Ice Bite II",
+              "Ricochet II",
+              "Rapid Attacks II",
+              "Cold Attunement"
+            ],
+            "from_level": 65,
+            "note": "Mapping. Ricochet II and Ice Bite II from the planner."
+          },
+          {
+            "gem": "Snipe",
+            "supports": [
+              "Window of Opportunity II",
+              "Concentrated Area",
+              "Elemental Armament II",
+              "Elemental Focus",
+              "Rakiata's Flow"
+            ],
+            "from_level": 65,
+            "note": "Rakiata's Flow is a lineage support from drops; until you have one, leave the fifth socket for anything that fits."
+          },
+          {
+            "gem": "Ice-Tipped Arrows",
+            "supports": [
+              "Magnified Area II",
+              "Elemental Armament II",
+              "Short Fuse I",
+              "Longshot II"
+            ],
+            "from_level": 65,
+            "note": "Unchanged."
+          },
+          {
+            "gem": "Tornado Shot",
+            "supports": [
+              "Prolonged Duration II",
+              "Overabundance II",
+              "Durability I"
+            ],
+            "from_level": 65,
+            "note": "Unchanged."
+          },
+          {
+            "gem": "Freezing Mark",
+            "supports": [
+              "Mark of Siphoning II",
+              "Charged Mark",
+              "Prolonged Duration II",
+              "Eternal Mark"
+            ],
+            "from_level": 65,
+            "note": "Unchanged."
+          },
+          {
+            "gem": "Barrage",
+            "supports": [
+              "Cooldown Recovery II",
+              "Perpetual Charge",
+              "Heightened Charges",
+              "Rapid Casting II"
+            ],
+            "from_level": 65,
+            "note": "Unchanged."
+          },
+          {
+            "gem": "Herald of Ice",
+            "supports": [
+              "Magnified Area II",
+              "Cold Attunement",
+              "Longshot II",
+              "Elemental Armament II",
+              "Elemental Focus"
+            ],
+            "from_level": 65,
+            "note": "Elemental Armament II added."
+          },
+          {
+            "gem": "Wind Dancer",
+            "supports": [
+              "Blinding Potency",
+              "Pin",
+              "Knockback",
+              "Vitality I"
+            ],
+            "from_level": 65,
+            "note": "The planner has Pin II here; it can no longer be obtained, so Pin."
+          },
+          {
+            "gem": "Projected Mirage",
+            "supports": [
+              "Cooldown Recovery II"
+            ],
+            "from_level": 65,
+            "note": "Mirage Archer's 1.0 name, 60 Spirit. Socket Ice Shot in it: dodge rolling then triggers a mirage that fires it. Needs Spirit on the amulet; skip it until you have it. The planner also links Elemental Armament II, Rapid Attacks II and Deliberation to it, but poe2db does not list them as supporting Projected Mirage, so they are left out."
+          },
+          {
+            "gem": "Escape Shot",
+            "supports": [
+              "Cold Attunement",
+              "Freeze"
+            ],
+            "from_level": 65,
+            "note": "Unchanged."
+          }
+        ],
+        "companions": "",
+        "passives": [
+          "Beastial Skin",
+          "The Wild Cat",
+          "Enhanced Reflexes",
+          "Kite Runner",
+          "Enduring Deflection",
+          "Quick Fingers",
+          "Step Like Mist"
+        ],
+        "ascendancy": [
+          "Running Assault",
+          "Path Seeker"
+        ],
+        "gear": "Hyrri's Ire, then a bow with high physical damage and +projectile skill levels, Cadiro's Gambit on the Ice Shot set. Deflection on helmet, gloves and boots.",
+        "notes": "Third and fourth ascendancies: Running Assault (no heavy stuns while sprinting, 40% less movement penalty) and Path Seeker (2 points for 5 passive points and access to the Sorceress or Warrior start). The endgame passives are Lifeline's picks for Evasion and Deflection, from aer0's 1.0 endgame tree. Quick Fingers (bow attacks: +24% chance to fire an extra projectile) partly makes up for the Deadeye's Endless Munitions. Beastial Skin doubles your body armour's Evasion, so take it once that piece has a lot (aer0). Anoint: Heavy Frost (aer0)."
+      }
+    ],
+    "boss_rotation": [
+      "Before the fight: Herald of Ice and Wind Dancer on; Ice Shot on weapon set I, Snipe on set II.",
+      "Tornado Shot on the boss just before it becomes active (aer0).",
+      "Ice-Tipped Arrows, then Freezing Mark on the boss.",
+      "Ice Shot through the tornado and into the boss until it freezes; Freezing Salvo speeds that up.",
+      "When it is frozen: Barrage, then channel Snipe and release at Perfect Timing. aer0: your character glows when the window opens.",
+      "Repeat. If a big hit is telegraphed, let go of Snipe and dodge roll or Escape Shot out; never finish a channel inside a wind-up on hardcore."
     ],
     "versions": [
       {
+        "game_version": "1.0",
+        "date": "2026-12-11",
+        "note": "Skills, supports, main tree and gear from aer0's Maxroll planner 'aer0's Ice Shot Deadeye', saved 2026-12-11 16:23 for 1.0 (the guide says it is still being updated for 1.0)",
+        "url": "https://maxroll.gg/poe2/planner/3511pr0g",
+        "inferred": false
+      },
+      {
+        "game_version": "1.0",
+        "date": "2026-12-11",
+        "note": "Pathfinder ascendancy order and the defensive endgame passives chosen by Lifeline from the 1.0 tree and patch notes; no 1.0 Ice Shot Pathfinder guide existed at launch",
+        "url": "https://poe2db.tw/us/Version_1.0.0",
+        "inferred": true
+      },
+      {
         "game_version": "0.5.5",
         "date": "2026-09-02",
-        "note": "Ice Shot Deadeye guide used as reference — maxroll changelog: updated for 0.5.5 The Forbidden Rites",
-        "url": "https://maxroll.gg/poe2/build-guides/ice-shot-deadeye-build-guide",
-        "inferred": false
-      },
-      {
-        "game_version": "0.5.4",
-        "date": "2026-07-04",
-        "note": "timesaver Ranger ascendancy page 'Verified 2026-07-04 · patch 0.5.4b' (not a build guide)",
-        "url": "https://timesaver.gg/tools/poe-2/ascendancy/ranger",
-        "inferred": false
-      },
-      {
-        "game_version": "0.5.4",
-        "date": "2026-06-28",
-        "note": "Ice Shot Deadeye guide used as reference — maxroll changelog: updated for 0.5.4, endgame gems added",
-        "url": "https://maxroll.gg/poe2/build-guides/ice-shot-deadeye-build-guide",
-        "inferred": false
-      },
-      {
-        "game_version": "0.5.3",
-        "date": "2026-06-19",
-        "note": "Ice Shot Deadeye guide used as reference — maxroll changelog: updated for 0.5.3, no changes",
-        "url": "https://maxroll.gg/poe2/build-guides/ice-shot-deadeye-build-guide",
-        "inferred": false
-      },
-      {
-        "game_version": "0.5",
-        "date": "2026-05-23",
-        "note": "Ice Shot Deadeye guide used as reference — maxroll changelog: updated for 0.5 (leveling/endgame gems, trees)",
-        "url": "https://maxroll.gg/poe2/build-guides/ice-shot-deadeye-build-guide",
-        "inferred": false
-      },
-      {
-        "game_version": "0.4",
-        "date": "2025-12-09",
-        "note": "Ice Shot Deadeye guide used as reference — maxroll changelog: updated for The Last of the Druids 0.4",
-        "url": "https://maxroll.gg/poe2/build-guides/ice-shot-deadeye-build-guide",
-        "inferred": false
-      },
-      {
-        "game_version": "0.3",
-        "date": "2025-09-04",
-        "note": "Ice Shot Deadeye guide used as reference — maxroll changelog: guide written for The Third Edict (0.3)",
+        "note": "Earlier version of this entry: Ice Shot Deadeye guide used as reference, updated for 0.5.5 The Forbidden Rites",
         "url": "https://maxroll.gg/poe2/build-guides/ice-shot-deadeye-build-guide",
         "inferred": false
       }
