@@ -28,6 +28,7 @@ It never touches the game. It reads the game's log file and Build Planner folder
 - Every build is rated for damage, tankiness, clear speed, bossing, hardcore safety, budget and complexity.
 - Every build shows which game patch its guide is for, when it was published, and its version history, with links to every source.
 - Featured builds have an act-by-act plan (skills and supports with the level to start each, passives, ascendancy order, gear and boss tips) and a step-by-step boss rotation.
+- Every build lists optional early skills for Acts 1–2 (from 1.0 leveling guides), shown beside the plan in Builds → Current, the dashboard and the overlay while you're in Acts 1–2.
 - **Create full build** plans every stage from Act 1 to Endgame for any build in the list.
 - **Import** a Path of Building code or link.
 - **Send to game planner** writes each stage into Path of Exile 2's Build Planner. You can also follow or delete the builds already in there.

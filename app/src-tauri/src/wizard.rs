@@ -163,6 +163,29 @@ fn add(state: &AppState, mut entry: SavedBuild) -> SavedBuild {
     entry
 }
 
+/// The catalog entry behind the followed build, as the catalog has it now
+/// (so a build saved before an update still gets its newer notes): the
+/// followed My builds entry's archetype, else a showcase build with the
+/// followed build's name.
+pub fn followed_archetype(state: &AppState) -> Option<Archetype> {
+    let name = state.imported.lock().unwrap().as_ref().map(|i| i.name.clone())?;
+    let active = state.settings.lock().unwrap().active_saved;
+    let lib = library(state);
+    let saved = active
+        .and_then(|id| lib.iter().find(|e| e.id == id))
+        .or_else(|| {
+            lib.iter()
+                .filter(|e| e.design.as_ref().is_some_and(|d| d.name == name))
+                .max_by_key(|e| e.saved_at)
+        })
+        .and_then(|e| e.archetype.as_ref().map(|a| a.id.clone()));
+    let all = catalog();
+    match saved {
+        Some(id) => all.into_iter().find(|a| a.id == id),
+        None => all.into_iter().find(|a| a.name.eq_ignore_ascii_case(name.trim())),
+    }
+}
+
 /// Saves a showcase pick as an idea (no-op if it's already saved as one).
 pub fn save_idea(state: &AppState, archetype_id: &str) -> Result<Vec<SavedBuild>, String> {
     let a = catalog()

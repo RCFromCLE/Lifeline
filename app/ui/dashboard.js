@@ -33,7 +33,7 @@ function renderSkills(a, coach) {
     skills = plan.skills.map(s => ({ name: s.name, attr: "", supports: (s.supports || []).map(x => ({ name: x.name, attr: "" })) }));
   }
   $("d-stage").textContent = a?.stage ? `${a.stage} plan` : plan?.stage ? `${plan.stage} · skill coach` : "";
-  if (!skills.length) {
+  if (!skills.length && !a?.options?.length) {
     $("d-skills").innerHTML = `<p class="hint">${esc(a?.note || "Follow a build in Lifeline, or press Suggest skills on the Skills tab.")}</p>`;
     $("d-skills-note").textContent = "";
     return;
@@ -53,8 +53,19 @@ function renderSkills(a, coach) {
       ${cs?.role ? `<div class="sk-role">${esc(cs.role)}</div>` : ""}
       <ol class="sk-sups">${sups}</ol>
     </div>`;
-  }).join("");
+  }).join("") + earlyOptions(a);
   $("d-skills-note").textContent = "The game doesn't log gems, so this is the plan to socket, not what's socketed.";
+}
+
+// Optional early skills (Acts 1–2) beside the plan's few.
+function earlyOptions(a) {
+  const opts = a?.options || [];
+  if (!opts.length) return "";
+  const lvl = a.character?.level || 0;
+  return `<div class="sk opt">
+      <div class="sk-top"><span class="sk-name">Optional early skills</span><span class="sk-count">not in the plan</span></div>
+      <ol class="sk-sups">${opts.map(o => `<li><span class="sn">${esc(o.skill)}${o.from_level > lvl ? ` (level ${o.from_level})` : ""}${o.supports.length ? ` + ${o.supports.map(esc).join(", ")}` : ""}</span>${o.note ? `<span class="sw">${esc(o.note)}</span>` : ""}</li>`).join("")}</ol>
+    </div>`;
 }
 
 // ---- passives ----

@@ -21,6 +21,9 @@
 .ap-k { color: var(--muted); text-transform: uppercase; letter-spacing: .5px; font-size: 12.5px; padding-top: 2px; }
 .ap-sup { color: var(--gold-2); font-size: 13.5px; }
 .ap-note { color: var(--muted); font-size: 13px; }
+.early-opts ul { margin: 0; padding-left: 18px; font-size: 14px; }
+.early-opts li { margin-bottom: 6px; }
+.early-opts li.later { opacity: 0.6; }
 .boss-rot ol { margin: 0; padding-left: 22px; font-size: 14px; }
 .boss-rot li { margin-bottom: 4px; }
 

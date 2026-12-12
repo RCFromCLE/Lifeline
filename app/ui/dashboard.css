@@ -53,6 +53,9 @@ body.dash::after { display: none; }
 .sk-sups .sw { color: var(--muted); font-size: 0.95rem; }
 .sk-sups .empty { color: var(--muted); font-size: 1rem; }
 .sk-count { color: var(--muted); font-size: 0.9rem; white-space: nowrap; }
+.sk.opt { opacity: 0.85; border-style: dashed; }
+.sk.opt .sk-name { color: var(--muted); font-size: 1rem; }
+.sk.opt .sk-sups li { flex-direction: column; gap: 0.1rem; }
 
 /* ---- passives ---- */
 .d-passives .tree-view { flex: 1.35; height: auto; min-height: 16rem; }

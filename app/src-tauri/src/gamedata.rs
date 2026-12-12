@@ -22,8 +22,11 @@ pub fn load(state: &AppState) -> Result<Arc<GameData>, String> {
     let root = state.data_dir.join("repoe");
     std::fs::create_dir_all(&root).map_err(|e| e.to_string())?;
     let stamp = root.join("version.txt");
-    let cached_version = std::fs::read_to_string(&stamp).ok().map(|s| s.trim().to_owned());
-    let recent = std::fs::metadata(&stamp)
+    // When the version was last asked for: kept apart from the stamp, which
+    // is written on every load and so can't say how old the check is.
+    let checked = root.join("checked");
+    let cached_version = cached_version(state);
+    let recent = std::fs::metadata(&checked)
         .and_then(|m| m.modified())
         .ok()
         .and_then(|t| SystemTime::now().duration_since(t).ok())
@@ -31,7 +34,10 @@ pub fn load(state: &AppState) -> Result<Arc<GameData>, String> {
     let version = match (&cached_version, recent) {
         (Some(v), true) => v.clone(),
         _ => match http_get(&format!("{REPOE_BASE}/version.txt")) {
-            Ok(v) => v.trim().to_owned(),
+            Ok(v) => {
+                let _ = std::fs::write(&checked, b"");
+                v.trim().to_owned()
+            }
             Err(e) => cached_version.clone().ok_or(e)?,
         },
     };
@@ -64,10 +70,19 @@ pub fn load(state: &AppState) -> Result<Arc<GameData>, String> {
     Ok(data)
 }
 
+/// The game data version loaded last time, if any.
+fn cached_version(state: &AppState) -> Option<String> {
+    std::fs::read_to_string(state.data_dir.join("repoe").join("version.txt"))
+        .ok()
+        .map(|s| s.trim().to_owned())
+        .filter(|s| !s.is_empty())
+}
+
 /// Loads in the background at startup so the first question is fast.
 pub fn preload(app: AppHandle) {
     std::thread::spawn(move || {
         let state = app.state::<AppState>();
+        let before = cached_version(&state);
         match load(&state) {
             Ok(d) => {
                 let _ = app.emit(
@@ -79,6 +94,17 @@ pub fn preload(app: AppHandle) {
                         d.bases.len()
                     ),
                 );
+                // New game data knows skills the old didn't: the followed build
+                // and the game planner files were made without them.
+                if before.is_some_and(|b| b != d.version) && state.imported.lock().unwrap().is_some() {
+                    let _ = app.emit(
+                        "notice",
+                        format!(
+                            "Game data updated to {}. Follow your build again (My builds → Use) and send it to the game planner so it picks up skills the old data didn't know.",
+                            d.version
+                        ),
+                    );
+                }
             }
             Err(e) => {
                 let _ = app.emit(

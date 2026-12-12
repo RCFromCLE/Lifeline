@@ -47,6 +47,10 @@ pub struct Archetype {
     /// What to use while levelling, in order (Act 1 first).
     #[serde(default)]
     pub leveling: Vec<SkillDesign>,
+    /// Optional early skills (Acts 1–2) to try beside the plan's few: drops
+    /// and gem cuts the plan doesn't need, for a thin early kit.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub leveling_options: Vec<ActSkill>,
     #[serde(default)]
     pub keystones: Vec<String>,
     /// Notables the tree is built around.
@@ -251,6 +255,33 @@ pub fn check(a: &Archetype, tree: &PassiveTree, data: &GameData) -> Vec<String> 
             for msg in &mut p[before..] {
                 *msg = format!("{}: {msg}", step.stage);
             }
+        }
+    }
+    let planned: Vec<String> = a
+        .skills
+        .iter()
+        .chain(&a.leveling)
+        .map(|s| s.gem.to_lowercase())
+        .chain(a.act_plan.iter().flat_map(|st| st.skills.iter().map(|s| s.gem.to_lowercase())))
+        .collect();
+    let mut seen: Vec<String> = Vec::new();
+    for s in &a.leveling_options {
+        let design = SkillDesign { gem: s.gem.clone(), supports: s.supports.clone() };
+        let before = p.len();
+        check_skill(&design, &mut p);
+        let key = s.gem.to_lowercase();
+        if planned.contains(&key) {
+            p.push(format!("'{}' is already in the build", s.gem));
+        }
+        if seen.contains(&key) {
+            p.push(format!("'{}' is listed twice", s.gem));
+        }
+        seen.push(key);
+        if s.from_level.is_some_and(|l| l > 31) {
+            p.push(format!("'{}' from level {} isn't early", s.gem, s.from_level.unwrap_or_default()));
+        }
+        for msg in &mut p[before..] {
+            *msg = format!("leveling option: {msg}");
         }
     }
     let main_ok = |n: &TreeNode| {

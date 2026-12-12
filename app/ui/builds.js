@@ -300,11 +300,21 @@ function actPlan(steps) {
     </details>`).join("")}</div>`;
 }
 
+// Optional early skills beside the plan's few (Acts 1–2), for a thin kit.
+function earlyOptions(opts) {
+  if (!opts?.length) return "";
+  const li = s => `<li><b>${esc(s.gem)}</b>${s.from_level ? ` <span class="ap-lvl">from level ${s.from_level}</span>` : ""}${s.supports?.length ? `<div class="ap-sup">${s.supports.map(esc).join(" · ")}</div>` : ""}${s.note ? `<div class="ap-note">${esc(s.note)}</div>` : ""}</li>`;
+  return `<div class="d-sec act-plan early-opts"><h3>Optional early skills (Acts 1–2)</h3>
+    <p class="hint" style="margin:0 0 6px">Not part of the plan. Use one if the gem drops or you have a spare cut while the plan has only a couple of skills.</p>
+    <ul>${opts.map(li).join("")}</ul></div>`;
+}
+
 function archetypeDetail(a) {
   return `<div class="d-head">${portrait(a.class, a.ascendancy, 128)}<div>
       <h1>${esc(a.name)}</h1><div class="sub2">${esc(a.class)} · ${esc(a.ascendancy)} · main skill ${esc(a.main_skill)}</div>
       ${tags(a)}</div></div>
     <p>${esc(a.summary)}</p>${bars(a.ratings)}
+    ${earlyOptions(a.leveling_options)}
     ${actPlan(a.act_plan)}
     ${versionsSection(a)}
     ${a.boss_rotation?.length ? `<div class="d-sec boss-rot"><h3>Boss rotation</h3><ol>${a.boss_rotation.map(s => `<li>${esc(s)}</li>`).join("")}</ol></div>` : ""}
@@ -542,6 +552,8 @@ function refreshAlignment() {
         <div class="d-sec"><h3>Off-plan passives</h3><ul>${p.off_plan.slice(0, 10).map(n => `<li>${esc(n)}</li>`).join("") || "<li>None</li>"}</ul></div>
         <div class="d-sec"><h3>Skills for this stage</h3><ul class="gem-list">${a.skills.map(s => `<li>${gemDot(s.attr)}<span class="gem">${esc(s.skill)}</span>${s.supports.length ? `<div class="sups">${s.supports.map((x, i) => `${gemDot(s.support_attrs?.[i])}${esc(x)}`).join(" ")}</div>` : ""}</li>`).join("") || "<li>—</li>"}</ul>
           <div class="hint">The game doesn't log gems, so this is the plan to socket.</div></div>
+        ${a.options?.length ? `<div class="d-sec early-opts"><h3>Optional early skills</h3><ul class="gem-list">${a.options.map(o => `<li class="${o.from_level > a.character.level ? "later" : ""}">${gemDot(o.attr)}<span class="gem">${esc(o.skill)}</span>${o.from_level ? ` <span class="ap-lvl">level ${o.from_level}</span>` : ""}${o.supports.length ? `<div class="sups">${o.supports.map(esc).join(" · ")}</div>` : ""}${o.note ? `<div class="ap-note">${esc(o.note)}</div>` : ""}</li>`).join("")}</ul>
+          <div class="hint">Not in the plan: use one if it drops or you have a spare gem cut.</div></div>` : ""}
       </div>`;
     if (typeof refreshTree === "function") refreshTree();
   }, 250);

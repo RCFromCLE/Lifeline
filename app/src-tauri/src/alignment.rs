@@ -25,6 +25,8 @@ pub fn on_plan(state: &AppState, id: &str) -> bool {
 pub fn alignment(state: &AppState) -> Value {
     // Load (maybe download) game data before taking the build lock.
     let data = crate::gamedata::load(state).ok();
+    // Before the build lock: finding the catalog entry takes it too.
+    let options = crate::wizard::followed_archetype(state).map(|a| a.leveling_options).unwrap_or_default();
     let guard = state.imported.lock().unwrap();
     let Some(imported) = guard.as_ref() else {
         return json!({"build": null, "note": "No build is being followed yet. Pick one in Builds."});
@@ -120,6 +122,30 @@ pub fn alignment(state: &AppState) -> Value {
         })
         .collect();
 
+    // Optional early skills (Acts 1–2) beside the plan's few, minus any the
+    // plan already uses at this stage.
+    let early = matches!(stage, lifeline_pob::Stage::Act(n) if n <= 2);
+    let in_plan: HashSet<String> = skills
+        .iter()
+        .filter_map(|s| s["skill"].as_str().map(str::to_lowercase))
+        .collect();
+    let options: Vec<Value> = if early {
+        options
+            .iter()
+            .filter(|o| !in_plan.contains(&o.gem.to_lowercase()))
+            .map(|o| {
+                let attr = data
+                    .as_deref()
+                    .and_then(|d| d.gem_named(&o.gem))
+                    .map(|g| crate::gamedata::gem_attribute(state, &g.id))
+                    .unwrap_or_default();
+                json!({"skill": o.gem, "attr": attr, "supports": o.supports, "from_level": o.from_level, "note": o.note})
+            })
+            .collect()
+    } else {
+        Vec::new()
+    };
+
     let total = planned.len();
     json!({
         "build": imported.name,
@@ -135,6 +161,7 @@ pub fn alignment(state: &AppState) -> Value {
             "allocated_total": c.allocated.len(),
         },
         "skills": skills,
+        "options": options,
         "note": "Allocated passives come from the game log (only allocations Lifeline has seen). The game doesn't log gems, so the skills are the plan to socket.",
     })
 }

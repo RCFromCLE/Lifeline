@@ -38,6 +38,12 @@ function renderSkills(a) {
         ? s.supports.map((x, i) => `<span>${gemDot(s.support_attrs?.[i])}${escapeHtml(x)}</span>`).join("")
         : `<span class="none">No supports planned</span>`}</div>
     </li>`).join("") || `<li class="none">No skills planned for this stage.</li>`;
+  // Optional early skills (Acts 1–2), names only: the overlay stays small.
+  const opts = a.options || [];
+  if (opts.length) {
+    el("skills").innerHTML += `<li class="opt"><div><span class="k">Optional</span></div>
+      <div class="sups">${opts.map(o => `<span>${gemDot(o.attr)}${escapeHtml(o.skill)}${o.from_level > (a.character?.level || 0) ? ` <span class="none">lvl ${o.from_level}</span>` : ""}</span>`).join("")}</div></li>`;
+  }
 }
 
 async function refresh() {

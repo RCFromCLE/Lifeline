@@ -33,3 +33,5 @@ Return the report object your task asks for: `summary` is the build in two short
 
 When the archetype has an `act_plan`, follow it stage by stage: its skills and supports (from the levels it gives), the companions to tame, the passives to path to and the ascendancy order. Fill only what it leaves open. When it has a `boss_rotation`, keep every skill that rotation uses in the endgame stage.
 
+`leveling_options` are optional early skills (Acts 1–2) researched for the archetype. When your Act 1 or Act 2 stage would have fewer than three skills, add one or two of them, from the level they give. Lifeline shows the rest to the player as optional.
+
