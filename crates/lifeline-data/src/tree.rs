@@ -67,6 +67,10 @@ pub struct TreeNode {
     pub x: Option<f64>,
     #[serde(default)]
     pub y: Option<f64>,
+    /// Set on a class's own version of a node near its start: the class that
+    /// sees this passive there (see [`ClassInfo::overrides`]).
+    #[serde(skip)]
+    pub class_only: Option<String>,
 }
 
 /// One option of a "choose one" node.
@@ -115,6 +119,12 @@ pub struct ClassInfo {
     pub base_int: u32,
     #[serde(default)]
     pub ascendancies: Vec<AscendancyInfo>,
+    /// Passives near the start that this class sees in place of the node's
+    /// default one (a Duelist's Attack Damage on the Mercenary's Projectile
+    /// Damage): base node id → `skillOverrides` key. The game still logs and
+    /// plans these by the base node's id.
+    #[serde(default, rename = "overridePairs", deserialize_with = "override_pairs")]
+    pub overrides: HashMap<u32, String>,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -189,6 +199,9 @@ pub struct PassiveTree {
     /// Passive id (what the game logs and planner files store) → node.
     by_id: HashMap<String, u32>,
     edges: Vec<TreeEdge>,
+    /// (class index, node) → the node as that class sees it: the base node
+    /// (id, flags, links) with the class passive's name and stats.
+    class_nodes: HashMap<(usize, u32), TreeNode>,
 }
 
 /// Why a target passive couldn't be added.
@@ -241,6 +254,20 @@ impl PassiveTree {
                 }
             }
         }
+        let mut class_nodes = HashMap::new();
+        for (index, class) in raw.classes.iter().enumerate() {
+            for (&base, key) in &class.overrides {
+                let (Some(node), Some(o)) = (nodes.get(&base), raw.skill_overrides.get(key)) else { continue };
+                if !o.id.is_empty() {
+                    by_id.entry(o.id.clone()).or_insert(base);
+                }
+                let mut shown = node.clone();
+                shown.name = o.name.clone();
+                shown.stats = o.stats.clone();
+                shown.class_only = Some(class.name.clone());
+                class_nodes.insert((index, base), shown);
+            }
+        }
         let edges = raw
             .edges
             .iter()
@@ -260,6 +287,7 @@ impl PassiveTree {
             skill_overrides: raw.skill_overrides,
             by_id,
             edges,
+            class_nodes,
         })
     }
 
@@ -289,13 +317,40 @@ impl PassiveTree {
     }
 
     /// The passive a node is for this ascendancy: its alternate-ascendancy
-    /// replacement if there is one, else the node itself.
+    /// replacement if there is one, else the node as the ascendancy's class
+    /// sees it.
     pub fn node_for(&self, skill: u32, ascendancy_id: Option<&str>) -> Option<&TreeNode> {
+        self.node_as(skill, None, ascendancy_id)
+    }
+
+    /// [`Self::node_for`] for a character whose class is known (by name) even
+    /// before it has an ascendancy. Classes that share a start see different
+    /// passives on the nodes around it.
+    pub fn node_as(&self, skill: u32, class: Option<&str>, ascendancy_id: Option<&str>) -> Option<&TreeNode> {
         let replaced = ascendancy_id
             .and_then(|a| self.ascendancy_info(a))
             .and_then(|a| a.overrides.get(&skill))
             .and_then(|key| self.skill_overrides.get(key));
-        replaced.or_else(|| self.node(skill))
+        if replaced.is_some() {
+            return replaced;
+        }
+        let index = ascendancy_id
+            .and_then(|a| self.classes.iter().position(|c| c.ascendancies.iter().any(|x| x.id == a)))
+            .or_else(|| class.and_then(|c| self.class(c)).map(|(i, _)| i));
+        index
+            .and_then(|i| self.class_nodes.get(&(i, skill)))
+            .or_else(|| self.node(skill))
+    }
+
+    /// The nodes `class` sees as its own passives (node, the passive shown);
+    /// empty for classes without any.
+    pub fn class_passives(&self, class: &str) -> Vec<(u32, &TreeNode)> {
+        let Some((index, _)) = self.class(class) else { return Vec::new() };
+        self.class_nodes
+            .iter()
+            .filter(|((i, _), _)| *i == index)
+            .map(|((_, skill), n)| (*skill, n))
+            .collect()
     }
 
     /// The options of a "choose one" node; empty for every other node.
@@ -355,6 +410,13 @@ impl PassiveTree {
     /// one ascendancy when `ascendancy` is set. Notables and keystones first.
     /// The name of a "choose one" node's option finds that node.
     pub fn nodes_named(&self, name: &str, ascendancy: Option<&str>) -> Vec<u32> {
+        self.nodes_named_as(name, None, ascendancy)
+    }
+
+    /// [`Self::nodes_named`] with names as `class` sees them: near its start
+    /// a class has its own passives, and the other class's names there find
+    /// nothing.
+    pub fn nodes_named_as(&self, name: &str, class: Option<&str>, ascendancy: Option<&str>) -> Vec<u32> {
         let name = name.trim();
         let tree_id = ascendancy.map(|a| self.ascendancy_tree_id(a));
         let mut found: Vec<(u32, &TreeNode)> = self
@@ -364,7 +426,7 @@ impl PassiveTree {
             .filter_map(|(&id, n)| {
                 // Match the passive as this ascendancy sees it (alternate
                 // ascendancies rename some nodes); keep the base node's flags.
-                let shown = self.node_for(id, ascendancy)?;
+                let shown = if ascendancy.is_some() { self.node_for(id, ascendancy)? } else { self.node_as(id, class, None)? };
                 let named = shown.name.eq_ignore_ascii_case(name) || self.variants_of(id).any(|o| o.name.eq_ignore_ascii_case(name));
                 (!shown.id.is_empty() && named).then_some((id, n))
             })
@@ -475,14 +537,26 @@ impl PassiveTree {
     }
 
     /// Passives whose name or stat text contains every word of `query`;
-    /// keystones and notables first.
+    /// keystones and notables first. Passives only one class sees are
+    /// included, marked by [`TreeNode::class_only`].
     pub fn find_passives(&self, query: &str, limit: usize) -> Vec<&TreeNode> {
+        self.find_passives_as(query, None, limit)
+    }
+
+    /// [`Self::find_passives`] over the tree as `class` sees it: its own
+    /// passives near the start, and not the ones they replace.
+    pub fn find_passives_as(&self, query: &str, class: Option<&str>, limit: usize) -> Vec<&TreeNode> {
         let words: Vec<String> = query.to_lowercase().split_whitespace().map(str::to_owned).collect();
         let options = self.nodes.keys().flat_map(|&id| self.variants_of(id));
+        let class = class.and_then(|c| self.class(c)).map(|(i, _)| i);
+        let own = self.class_nodes.iter().filter(|((i, _), _)| class.map_or(true, |c| c == *i)).map(|(_, n)| n);
         let mut found: Vec<&TreeNode> = self
             .nodes
-            .values()
+            .iter()
+            .filter(|(skill, _)| !class.is_some_and(|c| self.class_nodes.contains_key(&(c, **skill))))
+            .map(|(_, n)| n)
             .chain(options)
+            .chain(own)
             .filter(|n| !n.id.is_empty() && !n.name.is_empty())
             .filter(|n| {
                 let hay = format!("{} {}", n.name, n.stats.join(" ")).to_lowercase();
@@ -490,7 +564,7 @@ impl PassiveTree {
             })
             .collect();
         found.sort_by_key(|n| (!n.is_keystone, !n.is_notable, n.ascendancy_id.is_some(), n.name.clone()));
-        found.dedup_by(|a, b| a.name == b.name && a.stats == b.stats);
+        found.dedup_by(|a, b| a.name == b.name && a.stats == b.stats && a.class_only == b.class_only);
         found.into_iter().take(limit).collect()
     }
 
@@ -564,6 +638,59 @@ mod tests {
         assert_eq!(t.node_by_id("near"), Some(8));
         assert_eq!(t.variants_of(8).map(|o| o.name.as_str()).collect::<Vec<_>>(), ["Far Shot", "Point Blank"]);
         assert_eq!(t.find_passives("point blank", 5).first().map(|n| n.name.as_str()), Some("Point Blank"));
+    }
+
+    #[test]
+    fn classes_sharing_a_start_see_their_own_passives() {
+        // The 1.0 export: Alpha and Beta share a start; the nodes around it
+        // carry Beta's passives, and Alpha's are class-level overrides.
+        let t = PassiveTree::from_json(
+            r#"{"classes":[
+              {"name":"Alpha","ascendancies":[{"id":"Alpha1","name":"Xer"}],"overridePairs":{"2":30,"3":31}},
+              {"name":"Beta","ascendancies":[{"id":"Beta1","name":"Yer"}],"overridePairs":{"2":40}},
+              {"name":"Gamma","overridePairs":[]}],
+            "nodes":{
+              "1":{"id":"s","skill":1,"name":"START","classStartIndex":[0,1],"out":["2"]},
+              "2":{"id":"projectiles1","skill":2,"name":"Projectile Damage","stats":["10% increased Projectile Damage"],"out":["3"]},
+              "3":{"id":"shared_notable1","skill":3,"name":"Ricochet","isNotable":true,"stats":["Projectiles chain"]},
+              "4":{"id":"far","skill":4,"name":"Elsewhere"}
+            },
+            "skillOverrides":{
+              "30":{"id":"alpha_start1","skill":30,"name":"Attack Damage","stats":["10% increased Attack Damage"]},
+              "31":{"id":"alpha_start2","skill":31,"name":"Armed to the Teeth","stats":["15% increased Melee Damage"]},
+              "40":{"id":"beta_start1","skill":40,"name":"Projectile Damage","stats":["10% increased Projectile Damage"]}
+            }}"#,
+        )
+        .unwrap();
+        // By ascendancy or by class name; the game's id for the node stays the base one.
+        let alpha = t.node_for(2, Some("Alpha1")).unwrap();
+        assert_eq!((alpha.name.as_str(), alpha.id.as_str()), ("Attack Damage", "projectiles1"));
+        assert_eq!(alpha.stats, ["10% increased Attack Damage"]);
+        let notable = t.node_as(3, Some("alpha"), None).unwrap();
+        assert_eq!(notable.name, "Armed to the Teeth");
+        assert!(notable.is_notable, "keeps the node's flags");
+        assert_eq!(t.node_for(2, Some("Beta1")).unwrap().name, "Projectile Damage");
+        assert_eq!(t.node_as(3, Some("Beta"), None).unwrap().name, "Ricochet");
+        assert_eq!(t.node_as(3, Some("Gamma"), None).unwrap().name, "Ricochet");
+        assert_eq!(t.node_as(4, Some("Alpha"), None).unwrap().name, "Elsewhere");
+        assert_eq!(t.node_for(3, None).unwrap().name, "Ricochet");
+
+        assert_eq!(t.nodes_named_as("Armed to the Teeth", Some("Alpha"), None), vec![3]);
+        assert!(t.nodes_named_as("Ricochet", Some("Alpha"), None).is_empty(), "not what Alpha sees");
+        assert_eq!(t.nodes_named_as("Ricochet", Some("Beta"), None), vec![3]);
+        assert_eq!(t.nodes_named("Ricochet", None), vec![3]);
+        assert_eq!(t.node_by_id("alpha_start2"), Some(3));
+        assert_eq!(t.node_by_id("shared_notable1"), Some(3));
+        let found = t.find_passives("armed teeth", 5);
+        assert_eq!(found.first().map(|n| (n.name.as_str(), n.id.as_str())), Some(("Armed to the Teeth", "shared_notable1")));
+        assert_eq!(found[0].class_only.as_deref(), Some("Alpha"));
+        assert!(t.find_passives_as("ricochet", Some("Alpha"), 5).is_empty());
+        assert_eq!(t.find_passives_as("ricochet", Some("Gamma"), 5).len(), 1);
+        assert_eq!(t.find_passives_as("attack damage", Some("Alpha"), 5).len(), 1);
+        assert!(t.find_passives_as("attack damage", Some("Beta"), 5).is_empty());
+        let mut own: Vec<(u32, &str)> = t.class_passives("alpha").into_iter().map(|(s, n)| (s, n.name.as_str())).collect();
+        own.sort_unstable();
+        assert_eq!(own, [(2, "Attack Damage"), (3, "Armed to the Teeth")]);
     }
 
     #[test]

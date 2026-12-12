@@ -48,7 +48,9 @@ pub fn alignment(state: &AppState) -> Value {
     let asc = spec.ascendancy_internal_id.as_deref();
 
     // Passives: planned for this stage vs allocated in game.
-    let name_of = |n: u32| tree.node_for(n, asc).map(|x| x.name.clone()).unwrap_or_default();
+    // As the build's class sees them: classes sharing a start have their own passives around it.
+    let class = imported.build.class_name.as_deref();
+    let name_of = |n: u32| tree.node_as(n, class, asc).map(|x| x.name.clone()).unwrap_or_default();
     let planned: Vec<(u32, String)> = spec
         .nodes
         .iter()
@@ -70,7 +72,7 @@ pub fn alignment(state: &AppState) -> Value {
         .map(|(n, _)| *n)
         .filter(|n| tree.node(*n).is_some_and(|x| x.ascendancy_id.is_none()))
         .collect();
-    let start = imported.build.class_name.as_deref().and_then(|cl| tree.class_start(cl));
+    let start = class.and_then(|cl| tree.class_start(cl));
     let order = lifeline_model::attributes::allocation_order(&tree, start, &main_planned);
     let needs = lifeline_model::attributes::stage_needs(&tree, &imported.build, current.stage_key, data.as_deref());
     let picks = lifeline_model::attributes::plan(&tree, &order, &needs).choices;

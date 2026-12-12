@@ -4029,7 +4029,7 @@
       "Escape Velocity",
       "Step Like Mist",
       "Flow Like Water",
-      "Honed Instincts",
+      "Primal Instinct",
       "Catalysis",
       "Maiming Strike"
     ],
@@ -20087,7 +20087,6 @@
       "Master Fletching",
       "Wrapped Quiver",
       "Quick Fingers",
-      "Clean Shot",
       "Primal Sundering",
       "Catalysis",
       "Flash Storm",
@@ -26969,7 +26968,7 @@
       "Critical Overload",
       "Sudden Escalation",
       "Throatseeker",
-      "Raw Power"
+      "Raw Destruction"
     ],
     "ascendancy_passives": [
       "Sanguimancy",
@@ -33007,8 +33006,8 @@
         ],
         "companions": "None yet. Tame Beast is a level-7 uncut gem, but unique beasts need The Natural Order (Act 2 trial), so save the gem for now.",
         "passives": [
-          "Honed Instincts",
-          "Clean Shot",
+          "Primal Instinct",
+          "Stalk and Leap",
           "Disorientation",
           "Blinding Strike"
         ],
@@ -35133,8 +35132,8 @@
     ],
     "keystones": [],
     "key_passives": [
-      "Remorseless",
-      "Ricochet",
+      "Guts and Glory",
+      "Armed to the Teeth",
       "Overwhelm",
       "Colossal Weapon",
       "Presence Present",
@@ -35281,14 +35280,14 @@
         ],
         "companions": "",
         "passives": [
-          "Remorseless",
-          "Ricochet",
+          "Guts and Glory",
+          "Armed to the Teeth",
           "Overwhelm",
           "Colossal Weapon"
         ],
         "ascendancy": [],
         "gear": "Two-handed sword with as much flat damage as you can find: physical and lightning first, fire and cold are fine. Use Orbs of Transmutation and Alchemy on unidentified magic and rare two-handed swords, or buy them from vendors. Armour bases with life and resistances; 15% movement speed boots; Iron Rings with added attack damage. Carry a Thawing Charm for Count Geonor.",
-        "notes": "Remorseless and Ricochet are only the path out of the Duelist start. From level 14: Earthrend to plant blades, then channel Blade Plunge to detonate them. You can plant blades while a boss is immune so they are ready when it comes back. In hardcore, don't hold the channel in front of a boss wind-up; release early and move. Controller: put Blade Plunge on the face button you find easiest to hold and Rending Dash on the one beside it. Hold to channel, let go to detonate. Earthrend and War Banner aim at whatever the game is targeting, so face the pack first."
+        "notes": "Guts and Glory (attack damage) and Armed to the Teeth (melee damage, and area with a two-handed weapon) are the Duelist's first two notables. From level 14: Earthrend to plant blades, then channel Blade Plunge to detonate them. You can plant blades while a boss is immune so they are ready when it comes back. In hardcore, don't hold the channel in front of a boss wind-up; release early and move. Controller: put Blade Plunge on the face button you find easiest to hold and Rending Dash on the one beside it. Hold to channel, let go to detonate. Earthrend and War Banner aim at whatever the game is targeting, so face the pack first."
       },
       {
         "stage": "Act 2",
@@ -35889,8 +35888,8 @@
     ],
     "keystones": [],
     "key_passives": [
-      "Remorseless",
-      "Ricochet",
+      "Guts and Glory",
+      "Armed to the Teeth",
       "Overwhelm",
       "Curved Weapon",
       "Colossal Weapon",
@@ -36040,15 +36039,15 @@
         ],
         "companions": "",
         "passives": [
-          "Remorseless",
-          "Ricochet",
+          "Guts and Glory",
+          "Armed to the Teeth",
           "Overwhelm",
           "Curved Weapon",
           "Colossal Weapon"
         ],
         "ascendancy": [],
         "gear": "Two-handed sword with the most physical damage you can find; upgrade it whenever you can. Armour bases with life and resistances, movement speed boots. In weapon set 2, a one-handed sword and a Targe if you want Parry.",
-        "notes": "Remorseless and Ricochet are only the path out of the Duelist start. Kondyss's combos: Bloodied Blade then Sword Slash for packs; Bloodied Blade, Parry, Bloodied Blade, Sword Slash for single targets; from level 14 Rending Dash (cull), Bloodied Blade, Perforate. Controller: Bloodied Blade and Perforate are aimed by facing the enemy, no ground targeting. Parry is a timing button; skip it if it is awkward and Sword Slash instead."
+        "notes": "Guts and Glory (attack damage) and Armed to the Teeth (melee damage) are the Duelist's first two notables. Kondyss's combos: Bloodied Blade then Sword Slash for packs; Bloodied Blade, Parry, Bloodied Blade, Sword Slash for single targets; from level 14 Rending Dash (cull), Bloodied Blade, Perforate. Controller: Bloodied Blade and Perforate are aimed by facing the enemy, no ground targeting. Parry is a timing button; skip it if it is awkward and Sword Slash instead."
       },
       {
         "stage": "Act 2",
@@ -36889,7 +36888,7 @@
     ],
     "keystones": [],
     "key_passives": [
-      "Remorseless",
+      "Guts and Glory",
       "Overwhelm",
       "Heavy Ammunition",
       "Careful Aim",
@@ -37023,13 +37022,13 @@
         ],
         "companions": "",
         "passives": [
-          "Remorseless",
-          "Ricochet",
+          "Guts and Glory",
+          "Armed to the Teeth",
           "Overwhelm"
         ],
         "ascendancy": [],
         "gear": "Levels 1-13: a one-handed sword and a shield (the planner shows a Broadsword and a Painted Tower Shield) with a Talisman in weapon set 2. At 14: a bow with % physical damage (Recurve Bow), a Broadhead Quiver, Iron Rings with added cold damage, and a dagger in weapon set 2 (Winter's Bite if you have one).",
-        "notes": "The planner's tree for levels 1-14 takes Remorseless, Ricochet and Overwhelm; Ricochet's points are refunded in the next step. Overwhelm's 25% increased damage with two-handed weapons applies to the bow. Controller: the sword combo is hold Bloodied Blade, then press Charged Slash. Ice Shot is a hold-to-fire attack aimed by facing."
+        "notes": "The planner's tree for levels 1-14 takes Guts and Glory, Armed to the Teeth and Overwhelm; Armed to the Teeth only helps melee weapons, and its points are refunded in the next step. Overwhelm's 25% increased damage with two-handed weapons applies to the bow. Controller: the sword combo is hold Bloodied Blade, then press Charged Slash. Ice Shot is a hold-to-fire attack aimed by facing."
       },
       {
         "stage": "Act 2",

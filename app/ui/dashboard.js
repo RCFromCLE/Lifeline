@@ -83,7 +83,7 @@ function renderPassives(a) {
   for (const s of TPLAN.allocated) {
     const pos = TREE_POS?.get(s);
     const kind = pos?.[2];
-    const name = kind === 5 ? "Attribute" : pos?.[3] || TPLAN.details[s]?.name || "Passive";
+    const name = kind === 5 ? "Attribute" : TPLAN.details[s]?.name || pos?.[3] || "Passive";
     if (kind === 1 || kind === 2) big.push({ name, keystone: kind === 2, off: off.has(s), skill: s });
     else {
       const key = `${name}|${off.has(s)}`;

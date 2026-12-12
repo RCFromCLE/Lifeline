@@ -19,7 +19,8 @@ fn main() {
             };
             let mut found: Vec<(usize, String, String)> = Vec::new();
             for id in 0..70000u32 {
-                let Some(n) = tree.node(id) else { continue };
+                // As this class sees it: the nodes around a shared start differ per class.
+                let Some(n) = tree.node_as(id, Some(&args[3]), None) else { continue };
                 if !(n.is_notable || n.is_keystone) || n.ascendancy_id.is_some() {
                     continue;
                 }

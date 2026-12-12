@@ -68,8 +68,8 @@ fn tool_definitions() -> Value {
         },
         {
             "name": tools::LOOKUP_PASSIVE,
-            "description": "Passive tree nodes (incl. notables, keystones, ascendancy) whose name or stats contain the words, from GGG's tree export. Returns the node ids the game and Build Planner use.",
-            "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}, "limit": {"type": "integer"}}, "required": ["query"]}
+            "description": "Passive tree nodes (incl. notables, keystones, ascendancy) whose name or stats contain the words, from GGG's tree export. Returns the node ids the game and Build Planner use. Classes that share a start see different passives on the nodes around it: pass class ('Duelist') to search the tree as that class sees it; without it, a passive only one class sees is marked only_class.",
+            "inputSchema": {"type": "object", "properties": {"query": {"type": "string"}, "class": {"type": "string"}, "limit": {"type": "integer"}}, "required": ["query"]}
         },
         {
             "name": tools::AREA_INFO,
@@ -186,7 +186,7 @@ fn call(app: &AppHandle, scope: u64, name: &str, args: &Value) -> Result<Value, 
         n if n == tools::LOOKUP_PASSIVE => {
             let tree = crate::builds::load_tree(&state)?;
             let q = args["query"].as_str().ok_or("query is required")?;
-            let found: Vec<Value> = tree.find_passives(q, args["limit"].as_u64().unwrap_or(10) as usize).iter().map(|n| json!({"id": n.id, "name": n.name, "notable": n.is_notable, "keystone": n.is_keystone, "ascendancy": n.ascendancy_id, "stats": n.stats.iter().map(|s| lifeline_data::game::plain(s)).collect::<Vec<_>>()})).collect();
+            let found: Vec<Value> = tree.find_passives_as(q, args["class"].as_str(), args["limit"].as_u64().unwrap_or(10) as usize).iter().map(|n| json!({"id": n.id, "name": n.name, "only_class": n.class_only, "notable": n.is_notable, "keystone": n.is_keystone, "ascendancy": n.ascendancy_id, "stats": n.stats.iter().map(|s| lifeline_data::game::plain(s)).collect::<Vec<_>>()})).collect();
             Ok(json!({"source": "GGG passive tree export", "passives": found}))
         }
         n if n == tools::AREA_INFO => {

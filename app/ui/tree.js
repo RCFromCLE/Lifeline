@@ -95,7 +95,7 @@ function treeTip(ev) {
   const p = TREE_POS.get(s);
   const name = d?.name || p?.[3] || "Passive";
   const status = s === TPLAN?.start ? "Class start" : TPLAN?.off_plan.includes(s) ? "Taken · not in the plan"
-    : TPLAN?.allocated.includes(s) ? "Taken" : d ? "Planned" : "";
+    : TPLAN?.allocated.includes(s) ? "Taken" : TPLAN?.planned.includes(s) ? "Planned" : "";
   tip.innerHTML = `<b>${esc(name)}</b>${status ? `<div class="st">${status}</div>` : ""}${(d?.stats || []).map(x => `<div>${esc(x)}</div>`).join("")}`;
   // Positions inside the page are in its own (zoomed, Text size) units.
   const box = $("tree-view").getBoundingClientRect();

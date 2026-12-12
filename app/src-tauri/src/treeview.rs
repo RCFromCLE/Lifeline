@@ -89,6 +89,7 @@ pub fn plan(state: &AppState, stage: Option<&str>) -> Result<Value, String> {
         .ok_or("This build has no stages.")?;
     let spec = &imported.build.specs[current.spec_index];
     let asc = spec.ascendancy_internal_id.as_deref();
+    let class = imported.build.class_name.as_deref();
 
     let main = |n: &u32| tree.node(*n).is_some_and(|x| x.ascendancy_id.is_none() && x.class_start_index.is_none());
     let planned: HashSet<u32> = spec.nodes.iter().copied().filter(main).collect();
@@ -101,13 +102,13 @@ pub fn plan(state: &AppState, stage: Option<&str>) -> Result<Value, String> {
         .unwrap_or_default();
     let allocated: HashSet<u32> = c.allocated.iter().filter_map(|id| tree.node_by_id(id)).collect();
 
-    let start = imported.build.class_name.as_deref().and_then(|cl| tree.class_start(cl));
+    let start = class.and_then(|cl| tree.class_start(cl));
     let order = attributes::allocation_order(&tree, start, &planned);
     let needs = attributes::stage_needs(&tree, &imported.build, current.stage_key, data.as_deref());
     let attrs = attributes::plan(&tree, &order, &needs);
 
     let detail = |n: u32| {
-        let node = tree.node_for(n, asc);
+        let node = tree.node_as(n, class, asc);
         let pick = attrs.choices.get(&n).copied();
         json!({
             "skill": n,
@@ -128,9 +129,13 @@ pub fn plan(state: &AppState, stage: Option<&str>) -> Result<Value, String> {
         .filter_map(|n| tree.node_for(n, asc).map(|x| (n, x)))
         .map(|(n, x)| json!({"name": x.name, "stats": x.stats, "notable": x.is_notable, "taken": allocated.contains(&n)}))
         .collect();
+    // Planned and taken nodes, and every node this class sees as its own
+    // passive (the layout carries the default names).
+    let own: Vec<u32> = class.map(|c| tree.class_passives(c).into_iter().map(|(n, _)| n).collect()).unwrap_or_default();
     let all_details: serde_json::Map<String, Value> = planned
         .iter()
         .chain(&off_plan)
+        .chain(&own)
         .map(|&n| (n.to_string(), detail(n)))
         .collect();
 

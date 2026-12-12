@@ -273,7 +273,7 @@ pub fn realize(design: &BuildDesign, tree: &PassiveTree, data: &GameData) -> Res
         // Main tree: for names shared by several nodes, take the cheapest.
         for name in &sd.passives {
             let candidates: Vec<u32> = tree
-                .nodes_named(name, None)
+                .nodes_named_as(name, Some(&class.name), None)
                 .into_iter()
                 .filter(|&id| tree.node(id).is_some_and(|n| main_usable(id, n)))
                 .collect();

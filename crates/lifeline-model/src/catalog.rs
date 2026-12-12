@@ -261,9 +261,9 @@ pub fn check(a: &Archetype, tree: &PassiveTree, data: &GameData) -> Vec<String> 
                 .map_or(true, |x| asc_id.as_deref() == Some(x))
     };
     for name in a.keystones.iter().chain(&a.key_passives) {
-        let found = tree.nodes_named(name, None);
+        let found = tree.nodes_named_as(name, Some(&a.class), None);
         if !found.iter().any(|&id| tree.node(id).is_some_and(main_ok)) {
-            p.push(format!("passive '{name}' not found in the main tree (use the exact name)"));
+            p.push(format!("passive '{name}' not found in the main tree as a {} sees it (use the exact name)", a.class));
         }
     }
     if let Some(asc) = asc_id.as_deref() {
