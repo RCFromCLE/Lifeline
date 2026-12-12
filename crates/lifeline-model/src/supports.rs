@@ -123,7 +123,7 @@ pub fn weapon_type(text: &str, data: &GameData) -> Option<&'static str> {
 }
 
 /// The weapon an attack gem needs (its gemcutting category), if any.
-fn weapon_of(gem: &Gem) -> Option<&str> {
+pub fn weapon_of(gem: &Gem) -> Option<&str> {
     if !gem.skill_types.iter().any(|t| t == "Attack") {
         return None;
     }

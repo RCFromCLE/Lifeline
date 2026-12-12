@@ -125,6 +125,92 @@ function nodeIcon(n, state) {
   return passiveIcon(n.icon, kind, { asc: !!n.ascendancy, state, px: remPx(kind === "minor" ? 2.1 : kind === "notable" ? 2.7 : 3) });
 }
 
+// ---- gear: what to wear in each act, and when the final setup starts ----
+let GEAR = null;        // gear_plan result
+let GEAR_PICK = null;   // stage index picked on the strip (null = the current one)
+const STATS_SHOWN = 5;
+
+function itemArt(icon, cls = "") {
+  return icon && GEAR?.art_base
+    ? `<img class="gi gi-item ${cls}" src="${esc(GEAR.art_base + icon)}" alt="" loading="lazy" decoding="async">`
+    : "";
+}
+const setupText = f => [f.weapon, f.offhand].filter(Boolean).join(" + ");
+
+function renderGear() {
+  const g = GEAR;
+  const stages = g?.stages || [];
+  if (!stages.length) {
+    $("g-now").textContent = "";
+    $("g-final").innerHTML = "";
+    $("g-acts").innerHTML = "";
+    $("g-body").innerHTML = `<p class="hint">${esc(g?.note || "Follow a build in Lifeline to see what to wear in each act.")}</p>`;
+    return;
+  }
+  const cur = g.current ?? 0;
+  const pick = GEAR_PICK ?? cur;
+  const lv = s => `${s.levels[0]}–${s.levels[1]}`;
+  $("g-now").textContent = `${stages[cur].stage} · levels ${lv(stages[cur])}`;
+
+  // When to change into the final build.
+  const f = g.final || {};
+  const setup = [f.main_skill, setupText(f) && `on ${setupText(f)}`].filter(Boolean).join(" ");
+  let line;
+  if (f.from == null) line = setup ? `Endgame setup: <b>${esc(setup)}</b>.` : "";
+  else if (f.from === 0) line = `Same setup from the start: <b>${esc(setup)}</b>. The gear just gets better each act.`;
+  else if (cur < f.from) line = `Switch to the final setup in <b>${esc(f.stage)}</b>, around level <b>${f.level}</b>: ${esc(setup)}. Until then, wear the leveling gear below.`;
+  else line = `You're on the final setup (${esc(setup)}) since ${esc(f.stage)}. Upgrade toward the endgame gear.`;
+  const uniques = (f.key_uniques || []).map(u => `<span class="g-uq">${itemArt(u.icon)}${esc(u.name)}</span>`).join("");
+  $("g-final").innerHTML = line || uniques
+    ? `${line ? `<div>${line}</div>` : ""}${uniques ? `<div class="g-uqs"><span class="g-k">Key uniques</span>${uniques}</div>` : ""}`
+    : "";
+  $("g-final").classList.toggle("soon", f.from != null && cur < f.from);
+
+  // The act strip: levels, the current act, where the final setup starts,
+  // and how many slots change.
+  $("g-acts").innerHTML = stages.map((s, i) => {
+    const cls = [i === cur && "cur", i === pick && "pick", i < cur && "past", f.from === i && f.from > 0 && "fin"].filter(Boolean).join(" ");
+    const tag = f.from === i && f.from > 0 ? `<span class="g-fin">Final</span>` : s.changes.length ? `<span class="g-ch">${s.changes.length}</span>` : "";
+    return `<button class="g-act ${cls}" data-act="${i}" role="tab" aria-selected="${i === pick}" title="${esc(`${s.stage}, levels ${lv(s)}${s.changes.length ? `: change ${s.changes.join(", ")}` : ""}`)}">
+      <span class="g-an">${esc(s.stage.replace("Act ", "A"))}</span><span class="g-al">${lv(s)}</span>${tag}</button>`;
+  }).join("");
+
+  // The picked act: weapon, what changes, the guide's note, then each slot.
+  const s = stages[pick];
+  const head = [
+    s.weapon || s.offhand ? `<span><span class="g-k">Weapon</span> ${esc(setupText(s))}</span>` : "",
+    s.skills.length ? `<span><span class="g-k">Skills</span> ${s.skills.map(esc).join(", ")}</span>` : "",
+  ].filter(Boolean).join("");
+  const when = pick === cur ? "Now" : pick < cur ? "Earlier" : "Later";
+  const change = pick === 0
+    ? `<div class="g-change">${when}: ${esc(s.stage)}, levels ${lv(s)}. Starting gear.</div>`
+    : s.changes.length
+      ? `<div class="g-change on">${when}: ${esc(s.stage)}, levels ${lv(s)}. Change <b>${s.changes.map(esc).join(", ")}</b>.</div>`
+      : `<div class="g-change">${when}: ${esc(s.stage)}, levels ${lv(s)}. Same gear as the act before. Keep upgrading what you find.</div>`;
+  const slots = s.slots.map(x => {
+    const title = x.unique ? `<span class="g-u">${esc(x.unique)}</span>`
+      : x.name ? `${esc(x.name)}${x.base ? ` <span class="g-b">${esc(x.base)}</span>` : ""}`
+      : x.base ? esc(x.base) : `<span class="g-any">Any ${esc((x.any || x.slot).toLowerCase())}</span>`;
+    const stats = x.stats.slice(0, STATS_SHOWN).map(t => `<span class="g-st">${esc(t)}</span>`).join("")
+      + (x.stats.length > STATS_SHOWN ? `<span class="g-more">+${x.stats.length - STATS_SHOWN} more</span>` : "");
+    return `<li class="${x.new ? "new" : ""}" title="${esc([x.unique || x.name || x.base || x.slot, ...x.stats].join("\n"))}">
+      <span class="g-art">${itemArt(x.icon) || `<span class="g-glyph">${esc(x.slot[0])}</span>`}</span>
+      <div class="g-it"><span class="g-sl">${esc(x.slot)}${x.new ? ` <span class="g-new">change</span>` : ""}</span>
+        <span class="g-t">${title}</span>${stats ? `<span class="g-sts">${stats}</span>` : ""}</div></li>`;
+  }).join("");
+  $("g-body").innerHTML = `${change}${head ? `<div class="g-head">${head}</div>` : ""}
+    ${s.guide ? `<div class="g-guide"><span class="g-k">Guide</span> ${esc(s.guide)}</div>` : ""}
+    ${slots ? `<ul class="g-slots">${slots}</ul>` : `<p class="hint">The plan has no gear for this act yet.</p>`}`;
+}
+
+$("g-acts").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-act]");
+  if (!b) return;
+  const i = Number(b.dataset.act);
+  GEAR_PICK = i === (GEAR?.current ?? 0) ? null : i;
+  renderGear();
+});
+
 // ---- refresh (debounced; game events arrive in bursts) ----
 let refreshTimer = null, lastRefresh = 0;
 function scheduleRefresh(minGap = 0) {
@@ -135,11 +221,16 @@ function scheduleRefresh(minGap = 0) {
 
 async function refresh() {
   lastRefresh = Date.now();
-  const [a, coach] = await Promise.all([
+  const [a, coach, gear] = await Promise.all([
     invoke("build_alignment").catch(() => null),
     invoke("skills_snapshot").catch(() => null),
+    invoke("gear_plan").catch(() => null),
   ]);
   FOLLOWING = a?.build || null;
+  // A new act (or build) shows its own gear again.
+  if (gear?.current !== GEAR?.current || gear?.build !== GEAR?.build) GEAR_PICK = null;
+  GEAR = gear;
+  renderGear();
   TPLAN = null;
   if (a?.passives) {
     try {

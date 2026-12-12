@@ -76,6 +76,7 @@
 
 **Dashboard**
 - A second-screen view of your skills, supports and next passives, with the game's icons and a line on what each support does.
+- Gear for every act with its levels: what to wear now, which slots to change this act, the guide's gear notes, and the act where you switch into the final setup. Named bases and uniques show the game's item art.
 
 **Item filter** (Settings → Item filter)
 - Installs NeverSink's item filter (default style, all seven strictness levels) into the game's folder, straight from NeverSink's GitHub, and offers updates when a new version is out. Nothing is downloaded until you click Install.

@@ -16,6 +16,7 @@ mod chime;
 mod filter;
 mod game;
 mod gamedata;
+mod gear;
 mod icons;
 mod mcp;
 mod overlay;
@@ -140,6 +141,14 @@ async fn showcase(app: AppHandle, prefs: lifeline_model::Preferences) -> serde_j
 #[tauri::command]
 async fn class_art(app: AppHandle) -> serde_json::Value {
     tauri::async_runtime::spawn_blocking(move || wizard::art(&app.state::<AppState>()))
+        .await
+        .unwrap_or_default()
+}
+
+/// What to wear in each act of the followed build (see gear.rs).
+#[tauri::command]
+async fn gear_plan(app: AppHandle) -> serde_json::Value {
+    tauri::async_runtime::spawn_blocking(move || gear::gear_plan(&app.state::<AppState>()))
         .await
         .unwrap_or_default()
 }
@@ -437,6 +446,7 @@ fn main() {
             showcase,
             class_art,
             game_icons,
+            gear_plan,
             active_saved,
             library,
             save_idea,

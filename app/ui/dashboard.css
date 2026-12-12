@@ -27,9 +27,13 @@ body.dash::after { display: none; }
 /* ---- three columns: skills, passives, log ---- */
 .dgrid {
   position: relative; z-index: 1; flex: 1; min-height: 0; padding: 1rem 1.4rem 1.2rem;
-  display: grid; grid-template-columns: minmax(0, 30fr) minmax(0, 44fr) minmax(0, 26fr); gap: 1.2rem;
+  display: grid; grid-template-columns: minmax(0, 28fr) minmax(0, 40fr) minmax(0, 32fr); gap: 1.2rem;
 }
-@media (max-width: 1200px) { .dgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); } .d-log { grid-column: 1 / -1; max-height: 30vh; } body.dash { overflow-y: auto; } }
+@media (max-width: 1200px) { .dgrid { grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); } .dstack { grid-column: 1 / -1; } .d-log { max-height: 30vh; } body.dash { overflow-y: auto; } }
+/* Third column: gear above the log. */
+.dstack { min-height: 0; display: flex; flex-direction: column; gap: 1.2rem; }
+.dstack .d-gear { flex: 2.3; }
+.dstack .d-log { flex: 1; }
 .dcol {
   min-height: 0; display: flex; flex-direction: column; padding: 1rem 1.1rem;
   background: rgba(24, 18, 14, 0.82); border: 1px solid var(--line); border-radius: var(--radius);
@@ -122,3 +126,50 @@ body.dash::after { display: none; }
 /* A new line glows briefly as it arrives. */
 .d-feed li:first-child { animation: d-new 2.5s ease-out; }
 @keyframes d-new { from { background: rgba(217, 169, 87, 0.22); } to { background: transparent; } }
+
+/* ---- gear: per act, with levels and when the final setup starts ---- */
+.d-gear { overflow: hidden; }
+.g-final { font-size: 0.98rem; line-height: 1.4; padding: 0.5rem 0.7rem; margin-bottom: 0.6rem; border-radius: var(--radius);
+  border: 1px solid rgba(217, 169, 87, 0.35); background: rgba(217, 169, 87, 0.07); }
+.g-final:empty { display: none; }
+.g-final.soon { border-color: rgba(232, 116, 58, 0.6); background: rgba(232, 116, 58, 0.09); }
+.g-final b { color: var(--gold-2); }
+.g-uqs { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.8rem; margin-top: 0.35rem; }
+.g-uq { display: inline-flex; align-items: center; gap: 0.35rem; color: #e9a35c; font-weight: 650; }
+.g-uq .gi-item { width: 1.9rem; height: 1.9rem; }
+.g-k { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.8px; margin-right: 0.3rem; }
+.g-acts { display: flex; gap: 0.3rem; margin-bottom: 0.6rem; flex-wrap: wrap; }
+.g-act { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 3.6rem; padding: 0.25rem 0.5rem;
+  border: 1px solid var(--line); border-radius: var(--radius); background: rgba(33, 25, 19, 0.85); color: var(--text); cursor: pointer; line-height: 1.15; }
+.g-act:hover { border-color: rgba(217, 169, 87, 0.6); }
+.g-act.past { opacity: 0.6; }
+.g-act.cur { border-color: var(--gold); box-shadow: inset 0 0 0 1px rgba(217, 169, 87, 0.5); }
+.g-act.pick { background: rgba(217, 169, 87, 0.18); }
+.g-act.fin { border-color: var(--ember); }
+.g-an { font-family: var(--display); font-weight: 700; font-size: 0.95rem; color: var(--gold-2); }
+.g-al { font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.g-ch, .g-fin { position: absolute; top: -0.45rem; right: -0.35rem; font-size: 0.7rem; font-weight: 800; padding: 0 0.3rem; border-radius: 999px; }
+.g-ch { background: #3a2a18; border: 1px solid #8a6430; color: var(--gold-2); }
+.g-fin { background: var(--ember); color: #1a0f08; }
+.g-body { flex: 1; min-height: 0; overflow-y: auto; padding-right: 0.3rem; }
+.g-change { font-size: 0.98rem; color: var(--muted); margin-bottom: 0.4rem; }
+.g-change.on { color: var(--text); }
+.g-change.on b { color: var(--ember); }
+.g-head { display: flex; flex-wrap: wrap; gap: 0.2rem 1.2rem; font-size: 0.95rem; margin-bottom: 0.4rem; }
+.g-guide { font-size: 0.92rem; line-height: 1.4; color: var(--text); padding: 0.4rem 0.6rem; margin-bottom: 0.5rem; border-left: 2px solid var(--gold); background: rgba(217, 169, 87, 0.05); }
+.g-slots { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: 0.45rem; }
+.g-slots li { display: flex; gap: 0.6rem; align-items: flex-start; padding: 0.45rem 0.55rem; border: 1px solid var(--line); border-radius: var(--radius); background: rgba(33, 25, 19, 0.85); cursor: default; }
+.g-slots li.new { border-color: rgba(232, 116, 58, 0.7); }
+.g-art { flex: none; width: 2.8rem; height: 2.8rem; display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(circle, rgba(60, 45, 30, 0.9), rgba(16, 12, 9, 0.95)); border: 1px solid #2f241a; border-radius: 4px; }
+.g-art .gi-item { width: 2.6rem; height: 2.6rem; filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.8)); }
+.g-glyph { font-family: var(--display); font-weight: 800; color: #6d5a44; font-size: 1.2rem; }
+.g-it { min-width: 0; display: flex; flex-direction: column; gap: 0.1rem; }
+.g-sl { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.8px; }
+.g-new { color: var(--ember); font-weight: 800; letter-spacing: 0.5px; }
+.g-t { font-weight: 650; color: var(--text); }
+.g-u { color: #e9a35c; }
+.g-b, .g-any { color: var(--muted); font-weight: 400; }
+.g-sts { display: flex; flex-wrap: wrap; gap: 0.2rem 0.3rem; margin-top: 0.15rem; }
+.g-st { font-size: 0.82rem; padding: 0 0.4rem; border-radius: 999px; background: rgba(134, 160, 220, 0.1); border: 1px solid rgba(134, 160, 220, 0.25); color: #c9d6f2; }
+.g-more { font-size: 0.8rem; color: var(--muted); }

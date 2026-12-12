@@ -71,6 +71,8 @@ pub struct Base {
     pub properties: Value,
     pub implicits: Vec<String>,
     pub tags: Vec<String>,
+    /// The item's inventory art, "Art/….webp" under [`REPOE_BASE`].
+    pub icon: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -99,6 +101,8 @@ pub struct Area {
 pub struct Unique {
     pub name: String,
     pub item_class: String,
+    /// The unique's own inventory art, "Art/….webp" under [`REPOE_BASE`].
+    pub icon: Option<String>,
 }
 
 /// Evaluates a skill-type rule in reverse-Polish form (`["Persistent", "Buff",
@@ -310,6 +314,7 @@ impl GameData {
                 properties: b["properties"].clone(),
                 implicits: strings(&b["implicits"]),
                 tags: strings(&b["tags"]),
+                icon: art(&b["visual_identity"]["dds_file"]),
             });
         }
 
@@ -351,6 +356,7 @@ impl GameData {
                 Some(Unique {
                     name: u["name"].as_str()?.to_owned(),
                     item_class: u["item_class"].as_str().unwrap_or("").to_owned(),
+                    icon: art(&u["visual_identity"]["dds_file"]),
                 })
             })
             .collect();
@@ -604,11 +610,13 @@ mod tests {
                 "visual_identity": {"dds_file": "Art/2DItems/Gems/New/NewSupport/PierceSupportGem.dds"}},
             "Metadata/Items/Gems/SupportGemMartialTempo": {"name": "Rapid Attacks I", "item_class": "Support Skill Gem", "release_state": "released",
                 "visual_identity": {"dds_file": "../../evil.dds"}},
-            "Metadata/Items/Armours/Boots/BootsDex1": {"name": "Lattice Sandals", "item_class": "Boots", "drop_level": 4, "release_state": "released", "implicits": [], "tags": ["boots", "armour", "default"], "properties": {"evasion": {"min": 22, "max": 22}}, "requirements": {"level": 4}}}"#.into());
+            "Metadata/Items/Armours/Boots/BootsDex1": {"name": "Lattice Sandals", "item_class": "Boots", "drop_level": 4, "release_state": "released", "implicits": [], "tags": ["boots", "armour", "default"], "properties": {"evasion": {"min": 22, "max": 22}}, "requirements": {"level": 4},
+                "visual_identity": {"dds_file": "Art/2DItems/Armours/Boots/Basetypes/BootsDex01.dds"}}}"#.into());
         f.insert("mods".into(), r#"{"ColdResist1": {"domain": "item", "generation_type": "suffix", "name": "of the Seal", "text": "+(6-10)% to [Resistances|Cold Resistance]", "required_level": 1, "spawn_weights": [{"tag": "armour", "weight": 1}, {"tag": "default", "weight": 0}]}}"#.into());
         f.insert(
             "uniques".into(),
-            r#"[{"name": "Bramblejack", "item_class": "Body Armour", "is_alternate_art": false}]"#.into(),
+            r#"[{"name": "Bramblejack", "item_class": "Body Armour", "is_alternate_art": false,
+                "visual_identity": {"dds_file": "Art/2DItems/Armours/BodyArmours/Uniques/Bramblejack.dds"}}]"#.into(),
         );
         f.insert("world_areas".into(), r#"{"G1_1": {"name": "The Riverbank", "act": 1, "area_level": 1, "is_town": false, "has_waypoint": true, "bosses": []}}"#.into());
         f
@@ -641,6 +649,11 @@ mod tests {
         assert_eq!(d.support_named("Pierce I").unwrap().icon.as_deref(), Some("Art/2DItems/Gems/New/NewSupport/PierceSupportGem.webp"));
         // A path that isn't plainly under Art/ is dropped.
         assert_eq!(d.support_named("Rapid Attacks I").unwrap().icon, None);
+        // Bases and uniques carry their inventory art too.
+        let boots = d.bases.iter().find(|b| b.name == "Lattice Sandals").unwrap();
+        assert_eq!(boots.icon.as_deref(), Some("Art/2DItems/Armours/Boots/Basetypes/BootsDex01.webp"));
+        let bj = d.uniques.iter().find(|u| u.name == "Bramblejack").unwrap();
+        assert_eq!(bj.icon.as_deref(), Some("Art/2DItems/Armours/BodyArmours/Uniques/Bramblejack.webp"));
     }
 
     #[test]

@@ -222,8 +222,19 @@ fn inventory_slot(pob_slot: &str) -> Option<(&'static str, u32)> {
     })
 }
 
-/// Item text → (unique name, planner hover text with base and mods).
-fn item_hint(raw: &str) -> (Option<String>, String) {
+/// An item (or gear goal) read from its PoB text.
+#[derive(Debug, Clone, Default, PartialEq, Serialize)]
+pub struct ItemParts {
+    /// "UNIQUE", "RARE", "MAGIC", "NORMAL" (upper case), or empty.
+    pub rarity: String,
+    /// The lines after the rarity: name then base for rares and uniques,
+    /// just the base for normal items.
+    pub header: Vec<String>,
+    /// Implicit and explicit modifiers (or a goal's stats), plain text.
+    pub mods: Vec<String>,
+}
+
+pub fn item_parts(raw: &str) -> ItemParts {
     let lines: Vec<&str> = raw.lines().map(str::trim).filter(|l| !l.is_empty()).collect();
     let rarity = lines
         .iter()
@@ -269,9 +280,17 @@ fn item_hint(raw: &str) -> (Option<String>, String) {
         })
         .filter(|l| !l.is_empty())
         .collect();
-    let unique = (rarity == "UNIQUE")
-        .then(|| header.first().map(|s| s.to_string()))
-        .flatten();
+    ItemParts {
+        rarity,
+        header: header.iter().map(|s| s.to_string()).collect(),
+        mods,
+    }
+}
+
+/// Item text → (unique name, planner hover text with base and mods).
+fn item_hint(raw: &str) -> (Option<String>, String) {
+    let ItemParts { rarity, header, mods } = item_parts(raw);
+    let unique = (rarity == "UNIQUE").then(|| header.first().cloned()).flatten();
     let mut text = header.join("\n");
     for (i, m) in mods.iter().enumerate() {
         text.push_str(&format!("\n{}. {m}", i + 1));

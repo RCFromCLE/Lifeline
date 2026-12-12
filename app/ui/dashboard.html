@@ -38,10 +38,19 @@
       </div>
     </section>
 
-    <section class="dcol d-log">
-      <h2>Playthrough log</h2>
-      <ul class="feed d-feed" id="d-feed"><li class="empty">Waiting for the game log…</li></ul>
-    </section>
+    <div class="dstack">
+      <section class="dcol d-gear">
+        <h2>Gear <small id="g-now"></small></h2>
+        <div id="g-final" class="g-final"></div>
+        <div id="g-acts" class="g-acts" role="tablist" aria-label="Gear by act"></div>
+        <div id="g-body" class="g-body"><p class="hint">Follow a build in Lifeline to see what to wear in each act.</p></div>
+      </section>
+
+      <section class="dcol d-log">
+        <h2>Playthrough log</h2>
+        <ul class="feed d-feed" id="d-feed"><li class="empty">Waiting for the game log…</li></ul>
+      </section>
+    </div>
   </main>
 
   <script src="common.js"></script>
