@@ -427,7 +427,9 @@ impl PassiveTree {
                 // Match the passive as this ascendancy sees it (alternate
                 // ascendancies rename some nodes); keep the base node's flags.
                 let shown = if ascendancy.is_some() { self.node_for(id, ascendancy)? } else { self.node_as(id, class, None)? };
-                let named = shown.name.eq_ignore_ascii_case(name) || self.variants_of(id).any(|o| o.name.eq_ignore_ascii_case(name));
+                // Trimmed: a few 1.0 names carry a trailing space ("Shuriken ").
+                let named = shown.name.trim().eq_ignore_ascii_case(name)
+                    || self.variants_of(id).any(|o| o.name.trim().eq_ignore_ascii_case(name));
                 (!shown.id.is_empty() && named).then_some((id, n))
             })
             .collect();

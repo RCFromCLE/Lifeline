@@ -23,7 +23,7 @@ pub fn plain(text: &str) -> String {
         .into_owned()
 }
 
-#[derive(Debug, Clone, Serialize)]
+#[derive(Debug, Clone, Default, Serialize)]
 pub struct Gem {
     pub id: String,
     pub name: String,
@@ -34,6 +34,11 @@ pub struct Gem {
     pub attribute: String,
     pub description: Option<String>,
     pub skill_types: Vec<String>,
+    /// The types of each skill the gem grants (a gem's main skill and, say,
+    /// the triggered skill that comes with it): a support fits the gem when
+    /// it fits any of them.
+    #[serde(skip)]
+    pub skill_type_sets: Vec<Vec<String>>,
     pub is_lineage: bool,
     /// Supports: the Uncut Support Gem level needed to cut it (1–5 in the
     /// data; 0 = can't be cut, e.g. lineage).
@@ -197,23 +202,26 @@ impl GameData {
         // Description from the first active skill; types from all of them
         // (crossbow ammo and other gems grant several skills, and supports
         // apply to any of them).
-        let skill_info = |granted: &[String]| -> (Option<String>, Vec<String>) {
+        let skill_info = |granted: &[String]| -> (Option<String>, Vec<String>, Vec<Vec<String>>) {
             let mut desc = None;
             let mut types: Vec<String> = Vec::new();
+            let mut sets = Vec::new();
             for id in granted {
                 let active = &skills[id]["active_skill"];
                 if active.is_object() {
                     if desc.is_none() {
                         desc = active["description"].as_str().map(plain);
                     }
-                    for t in strings(&active["types"]) {
-                        if !types.contains(&t) {
-                            types.push(t);
+                    let own = strings(&active["types"]);
+                    for t in &own {
+                        if !types.contains(t) {
+                            types.push(t.clone());
                         }
                     }
+                    sets.push(own);
                 }
             }
-            (desc, types)
+            (desc, types, sets)
         };
 
         let mut gems = Vec::new();
@@ -237,7 +245,7 @@ impl GameData {
                 .join("/");
             let kind = g["gem_type"].as_str().unwrap_or("").to_owned();
             let granted = strings(&g["grants_skills"]);
-            let (desc, types) = skill_info(&granted);
+            let (desc, types, type_sets) = skill_info(&granted);
             let (support_allowed, support_excluded, support_effects) = support_rules(&granted);
             let (cast_time_ms, mana_cost) = cost_info(&granted);
             let description = if kind == "support" {
@@ -253,6 +261,7 @@ impl GameData {
                 attribute,
                 description,
                 skill_types: types,
+                skill_type_sets: type_sets,
                 is_lineage: g["is_lineage"].as_bool().unwrap_or(false),
                 crafting_level: g["crafting_level"].as_u64().unwrap_or(0),
                 crafting_types: strings(&g["crafting_types"]),
@@ -393,9 +402,19 @@ impl GameData {
     pub fn is_compatible(support: &Gem, skill: &Gem) -> bool {
         // No allowed list = a generic support (Efficiency, Lifetap): anything
         // not excluded.
+        // Each granted skill on its own (all types together when the sets
+        // aren't known): Blade of Night's strike takes Vampirism even though
+        // the triggered skill that comes with it can't.
+        let fits = |types: &[String]| {
+            (support.support_allowed.is_empty() || type_rule(&support.support_allowed, types))
+                && !(!support.support_excluded.is_empty() && type_rule(&support.support_excluded, types))
+        };
         support.kind == "support"
-            && (support.support_allowed.is_empty() || type_rule(&support.support_allowed, &skill.skill_types))
-            && !(!support.support_excluded.is_empty() && type_rule(&support.support_excluded, &skill.skill_types))
+            && if skill.skill_type_sets.is_empty() {
+                fits(&skill.skill_types)
+            } else {
+                skill.skill_type_sets.iter().any(|t| fits(t))
+            }
     }
 
     /// Whether `skill` makes minions or companions. Supports on such gems
@@ -414,7 +433,22 @@ impl GameData {
     /// `is_compatible`, or not ruled out because `skill` is a minion skill.
     pub fn may_support(support: &Gem, skill: &Gem) -> bool {
         Self::is_compatible(support, skill)
-            || (support.kind == "support" && (Self::is_minion_skill(skill) || Self::is_meta_skill(skill)))
+            || (support.kind == "support"
+                && !Self::rules_the_skill_itself(support, skill)
+                && (Self::is_minion_skill(skill) || Self::is_meta_skill(skill)))
+    }
+
+    /// A support whose allowed list names only what a skill creates
+    /// (`CreatesUndeadMinion` for Muster, `CreatesMinion`) is about the gem
+    /// it sits in, not the minions' own skills, so it decides even for a
+    /// minion skill, when that skill says what it creates. Some (Tame Beast,
+    /// Bind Spectre) get their minion only in game and list nothing, so
+    /// they stay open.
+    fn rules_the_skill_itself(support: &Gem, skill: &Gem) -> bool {
+        let mut names = support.support_allowed.iter().filter(|t| !matches!(t.as_str(), "AND" | "OR" | "NOT")).peekable();
+        names.peek().is_some()
+            && names.all(|t| t.starts_with("Creates"))
+            && skill.skill_types.iter().any(|t| t.starts_with("Creates"))
     }
 
     /// Every support that works with `skill` (game rules; for minion skills,
@@ -574,6 +608,28 @@ mod tests {
             "leftovers are OR'ed"
         );
         assert!(!type_rule(&t(&["Attack", "NOT"]), &t(&["Attack"])));
+    }
+
+    #[test]
+    fn creation_rules_hold_even_on_minion_skills() {
+        let t = |v: &[&str]| v.iter().map(|s| s.to_string()).collect::<Vec<_>>();
+        let gem = |kind: &str, types: &[&str], allowed: &[&str]| Gem {
+            kind: kind.into(),
+            skill_types: t(types),
+            support_allowed: t(allowed),
+            ..Default::default()
+        };
+        let muster = gem("support", &[], &["CreatesUndeadMinion"]);
+        let artillery = gem("active", &["Minion", "CreatesMinion", "Persistent"], &[]);
+        let skeletons = gem("active", &["Minion", "CreatesMinion", "CreatesUndeadMinion"], &[]);
+        assert!(!GameData::may_support(&muster, &artillery), "Muster is for undead only");
+        assert!(GameData::may_support(&muster, &skeletons));
+        // A support for the minions' attacks still isn't ruled out.
+        let attack_support = gem("support", &[], &["Attack"]);
+        assert!(GameData::may_support(&attack_support, &artillery));
+        // A companion whose minion is only known in game stays open.
+        let tame = gem("active", &["Minion", "Companion", "Duration"], &[]);
+        assert!(GameData::may_support(&muster, &tame));
     }
 
     #[test]
