@@ -62,6 +62,8 @@ pub struct Settings {
     pub overlay: bool,
     /// Chime when a passive on the plan is taken.
     pub passive_sound: bool,
+    /// Check for a newer NeverSink item filter when Lifeline starts.
+    pub filter_check: bool,
     /// Where the player left the overlay (logical px, top-left); None: the
     /// top-left corner of the game's screen.
     pub overlay_pos: Option<(f64, f64)>,
@@ -85,6 +87,7 @@ impl Default for Settings {
             active_saved: None,
             overlay: true,
             passive_sound: true,
+            filter_check: true,
             overlay_pos: None,
         }
     }

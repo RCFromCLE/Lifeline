@@ -18,7 +18,7 @@
 - **Passives.** It reads your game log, so it knows which passives you've taken. It shows the next ones to take, in order, on a numbered tree, and which stat to pick on every attribute node. An optional overlay shows the next passive over the game and chimes when you take one on your plan.
 - **Skills.** The skills and support gems for each stage of the campaign: only supports you can cut at that point and that fit your weapon. Plus rotations named for your controller or keys.
 
-It never touches the game. It reads the game's log file and Build Planner folder, and writes build files into that folder only when you ask.
+It never touches the game. It reads the game's log file and Build Planner folder, and writes build files or the item filter only when you ask.
 
 ## What's in it
 
@@ -40,6 +40,10 @@ It never touches the game. It reads the game's log file and Build Planner folder
 **Skills**
 - The skills and supports to socket for your current stage.
 - **Suggest skills & rotations**: which button each skill goes on, why each support is there, and rotations for clearing, bossing and emergencies.
+
+**Item filter** (Settings → Item filter)
+- Installs NeverSink's item filter (default style, all seven strictness levels) into the game's folder, straight from NeverSink's GitHub.
+- When Lifeline starts it checks for a newer version and offers to install it. Nothing is downloaded until you click Install. You can turn the check off.
 
 **Dashboard**
 - A second-screen view of your skills, supports and next passives. Hover a notable to see what it does.

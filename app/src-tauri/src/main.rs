@@ -13,6 +13,7 @@ mod ai;
 mod alignment;
 mod builds;
 mod chime;
+mod filter;
 mod game;
 mod gamedata;
 mod mcp;
@@ -238,6 +239,18 @@ async fn check_update() -> serde_json::Value {
     tauri::async_runtime::spawn_blocking(setup::update_available).await.ok().flatten().unwrap_or_default()
 }
 
+/// NeverSink's item filter: installed and newest versions.
+#[tauri::command]
+async fn filter_status() -> serde_json::Value {
+    tauri::async_runtime::spawn_blocking(filter::status).await.unwrap_or_default()
+}
+
+/// Installs NeverSink's newest filter (the player clicked Install).
+#[tauri::command]
+async fn install_filter() -> Result<serde_json::Value, String> {
+    tauri::async_runtime::spawn_blocking(filter::install).await.map_err(|e| e.to_string())?
+}
+
 /// The overlay page's content size; its window hugs it.
 #[tauri::command]
 fn fit_overlay(app: AppHandle, width: f64, height: f64) {
@@ -427,6 +440,8 @@ fn main() {
             finish_setup,
             check_update,
             latest_release,
+            filter_status,
+            install_filter,
             open_url,
             preview_chime,
             fit_overlay,

@@ -165,6 +165,7 @@ function fillSettings(s) {
   f.elements.text_size.value = s.text_size || "auto";
   f.elements.overlay.checked = s.overlay !== false;
   f.elements.passive_sound.checked = s.passive_sound !== false;
+  f.elements.filter_check.checked = s.filter_check !== false;
   applyTextSize(s.text_size);
 }
 
@@ -174,6 +175,7 @@ $("settings-form").addEventListener("submit", async ev => {
   const next = {
     ...settings, input: f.elements.input.value, text_size: f.elements.text_size.value,
     overlay: f.elements.overlay.checked, passive_sound: f.elements.passive_sound.checked,
+    filter_check: f.elements.filter_check.checked,
   };
   try {
     await invoke("save_settings", { settings: next });
@@ -237,6 +239,45 @@ Promise.resolve(window.__TAURI__?.app?.getVersion?.()).then(v => { if (v) $("app
 $("btn-releases").addEventListener("click", () =>
   invoke("open_url", { url: LATEST_RELEASE }).catch(e => toast(`Couldn't open the browser: ${e}`, "err")));
 
+// ---- NeverSink's item filter: check on start (if on), install when asked ----
+let FILTER = null;
+function renderFilter(s) {
+  FILTER = s;
+  const st = $("filter-state"), btn = $("btn-filter"), notice = $("filter-update");
+  if (!s?.folder) { st.textContent = "Couldn't find Documents/My Games/Path of Exile 2."; btn.textContent = "Check again"; notice.classList.add("hidden"); return; }
+  const latest = s.latest?.version;
+  const have = s.installed ? `You have ${s.installed}${s.files < s.total ? ` (${s.files} of ${s.total} files)` : ""}` : "Not installed";
+  st.innerHTML = latest
+    ? `${escapeHtml(have)} · newest <b>${escapeHtml(latest)}</b>${s.update ? "" : ` <span class="rn-ok">✓ Up to date</span>`}`
+    : `${escapeHtml(have)} · couldn't reach GitHub`;
+  btn.textContent = !latest ? "Check again" : !s.update ? "Check again" : s.installed ? `Update to ${latest}` : `Install ${latest}`;
+  notice.textContent = s.installed ? `NeverSink filter ${latest} is out · Install` : `Install NeverSink's filter ${latest}`;
+  notice.classList.toggle("hidden", !(s.update && latest));
+}
+async function checkFilter() {
+  $("filter-state").textContent = "Checking NeverSink's GitHub…";
+  renderFilter(await invoke("filter_status").catch(() => null));
+}
+async function installFilter() {
+  const btn = $("btn-filter"), notice = $("filter-update");
+  btn.disabled = notice.disabled = true;
+  btn.textContent = notice.textContent = "Installing the filter…";
+  try {
+    const s = await invoke("install_filter");
+    renderFilter(s);
+    toast(s.selected_is_neversink
+      ? `NeverSink's filter ${s.installed} installed. If the game is open, pick it again in Options → UI to load it.`
+      : `NeverSink's filter ${s.installed} installed. In game: Esc → Options → UI → Item Filter, and pick a strictness.`, "ok");
+  } catch (e) {
+    toast(`Couldn't install the filter: ${e}`, "err");
+    renderFilter(FILTER);
+  } finally {
+    btn.disabled = notice.disabled = false;
+  }
+}
+$("btn-filter").addEventListener("click", () => (FILTER?.update && FILTER?.latest ? installFilter() : checkFilter()));
+$("filter-update").addEventListener("click", installFilter);
+
 // ---- events + startup ----
 listen("character", ({ payload }) => renderCharacter(payload));
 listen("usage", ({ payload }) => renderUsage(payload));
@@ -248,6 +289,7 @@ listen("imported", ({ payload }) => renderImport(payload));
   settings = snap.settings;
   renderCharacter(snap.character);
   fillSettings(snap.settings);
+  if (settings.filter_check !== false) checkFilter();
   if (snap.problems?.length) toast(snap.problems.join(" "), "err");
   refreshPlannerFiles();
   renderSkills(await invoke("skills_snapshot"));
