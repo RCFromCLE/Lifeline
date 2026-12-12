@@ -32,6 +32,10 @@ pub struct Character {
     /// to if the "new" one turns out to be a party member.
     #[serde(skip)]
     pub previous: Option<(String, String, u32)>,
+    /// The game has been to the login server (started, or back at character
+    /// select) since the last level-up: only then can your character change.
+    #[serde(skip)]
+    pub logged_in: bool,
 }
 
 /// One line of the playthrough log (shown on the dashboard).

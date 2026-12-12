@@ -26,7 +26,28 @@ fn apply(c: &mut Character, e: &LogEvent) -> (bool, Option<(&'static str, String
     match &e.kind {
         // A party member levelled up: the log words it the same as yours.
         EventKind::LevelUp { character, .. } if c.strangers.contains(character) => (false, None),
+        EventKind::LevelUp { character, class, level } if c.name.is_some() && !c.logged_in && c.name.as_deref() != Some(character.as_str()) => {
+            // No trip to character select since your last level-up, so you
+            // can't have changed character: this is someone in your party.
+            match &c.previous {
+                // Unless it's the one you were before: then the one taken for
+                // you after the login was the party member.
+                Some((old, ..)) if old == character => {
+                    let wrong = c.name.clone().unwrap_or_default();
+                    c.strangers.insert(wrong.clone());
+                    back_to_previous(c, &wrong);
+                    c.class = class.clone();
+                    c.level = *level;
+                    (true, Some(("level", format!("{character} reached level {level}"))))
+                }
+                _ => {
+                    c.strangers.insert(character.clone());
+                    (false, None)
+                }
+            }
+        }
         EventKind::LevelUp { character, class, level } => {
+            c.logged_in = false;
             if c.name.as_deref() != Some(character.as_str()) {
                 // Switching characters: keep each one's allocated passives.
                 let mut others = std::mem::take(&mut c.others);
@@ -91,26 +112,12 @@ fn apply(c: &mut Character, e: &LogEvent) -> (bool, Option<(&'static str, String
             if c.name.as_deref() != Some(character.as_str()) {
                 return (false, None);
             }
-            // Passives taken since the mistaken switch were yours.
-            let mine = std::mem::take(&mut c.allocated);
-            c.others.remove(character);
-            match c.previous.take() {
-                Some((name, class, level)) => {
-                    let mut allocated = c.others.remove(&name).unwrap_or_default();
-                    allocated.extend(mine);
-                    c.name = Some(name);
-                    c.class = class;
-                    c.level = level;
-                    c.allocated = allocated;
-                }
-                None => {
-                    c.name = None;
-                    c.class.clear();
-                    c.level = 0;
-                    c.allocated = mine;
-                }
-            }
+            back_to_previous(c, character);
             (true, None)
+        }
+        EventKind::LoggedIn => {
+            c.logged_in = true;
+            (false, None)
         }
         // Rewards are logged for party members too: only yours count.
         EventKind::PermanentBonus { character, .. } if c.name.as_deref().is_some_and(|n| n != character) => (false, None),
@@ -123,6 +130,30 @@ fn apply(c: &mut Character, e: &LogEvent) -> (bool, Option<(&'static str, String
             (false, Some(("planner", format!("Game loaded planner build {file}"))))
         }
         _ => (false, None),
+    }
+}
+
+/// Undoes a switch to `wrong`, a party member taken for you: back to the
+/// character before, keeping the passives taken meanwhile (only you allocate
+/// passives in your log).
+fn back_to_previous(c: &mut Character, wrong: &str) {
+    let mine = std::mem::take(&mut c.allocated);
+    c.others.remove(wrong);
+    match c.previous.take() {
+        Some((name, class, level)) => {
+            let mut allocated = c.others.remove(&name).unwrap_or_default();
+            allocated.extend(mine);
+            c.name = Some(name);
+            c.class = class;
+            c.level = level;
+            c.allocated = allocated;
+        }
+        None => {
+            c.name = None;
+            c.class.clear();
+            c.level = 0;
+            c.allocated = mine;
+        }
     }
 }
 
@@ -228,45 +259,91 @@ mod tests {
         let level = |name: &str, level: u32| ev(EventKind::LevelUp { character: name.into(), class: "Huntress".into(), level });
         apply(&mut c, &level("Main", 20));
         apply(&mut c, &ev(EventKind::PassiveAllocated { id: "evasion11".into(), name: "Evasion".into() }));
+        apply(&mut c, &ev(EventKind::LoggedIn));
         apply(&mut c, &level("Alt", 2));
         assert!(c.allocated.is_empty());
+        apply(&mut c, &ev(EventKind::LoggedIn));
         apply(&mut c, &level("Main", 21));
         assert!(c.allocated.contains("evasion11"), "back on the main, its passives are restored");
     }
 
     #[test]
     fn party_members_are_never_you() {
-        // The order a real party log gave: the friend's level-up came before
-        // their "joined" line.
         let mut c = Character::default();
         let level = |name: &str, class: &str, level: u32| ev(EventKind::LevelUp { character: name.into(), class: class.into(), level });
-        apply(&mut c, &level("FeaturingSwords", "Duelist", 10));
-        apply(&mut c, &ev(EventKind::PassiveAllocated { id: "melee1".into(), name: "Melee".into() }));
-        apply(&mut c, &level("YooReal", "Monk", 3));
-        assert_eq!(c.name.as_deref(), Some("YooReal"), "can't tell yet");
-        apply(&mut c, &ev(EventKind::PassiveAllocated { id: "life1".into(), name: "Life".into() }));
-        apply(&mut c, &ev(EventKind::PlayerJoinedArea { character: "YooReal".into() }));
-        assert_eq!(c.name.as_deref(), Some("FeaturingSwords"), "back to you once they join");
-        assert_eq!((c.class.as_str(), c.level), ("Duelist", 10));
-        assert!(c.allocated.contains("melee1") && c.allocated.contains("life1"), "your passives, including the one taken meanwhile");
+        let took = |id: &str| ev(EventKind::PassiveAllocated { id: id.into(), name: "x".into() });
 
-        // Known now: their next level-up, deaths and rewards don't touch you.
+        // The order a real party log gave: the friend's level-up came before
+        // their "joined" line, but without a trip to character select.
+        apply(&mut c, &ev(EventKind::LoggedIn));
+        apply(&mut c, &level("FeaturingSwords", "Duelist", 10));
+        apply(&mut c, &took("melee1"));
+        apply(&mut c, &level("YooReal", "Monk", 3));
+        assert_eq!(c.name.as_deref(), Some("FeaturingSwords"), "no login since: not a switch");
+        apply(&mut c, &took("life1"));
         apply(&mut c, &level("YooReal", "Monk", 4));
-        assert_eq!(c.name.as_deref(), Some("FeaturingSwords"));
+        apply(&mut c, &level("FeaturingSwords", "Duelist", 11));
+        assert_eq!((c.class.as_str(), c.level), ("Duelist", 11));
+        assert!(c.allocated.contains("melee1") && c.allocated.contains("life1"), "every passive stays yours");
+
+        // Known now: their deaths and rewards don't touch you, even after a login.
         let bonus = EventKind::PermanentBonus { character: "YooReal".into(), bonus: "+10% to Cold Resistance".into(), lost: false };
         assert_eq!(apply(&mut c, &ev(bonus)).1, None, "their rewards aren't yours");
         let bonus = EventKind::PermanentBonus { character: "FeaturingSwords".into(), bonus: "+10% to Cold Resistance".into(), lost: false };
         assert!(apply(&mut c, &ev(bonus)).1.is_some());
+        apply(&mut c, &ev(EventKind::LoggedIn));
+        apply(&mut c, &level("YooReal", "Monk", 5));
+        assert_eq!(c.name.as_deref(), Some("FeaturingSwords"));
+
+        // Right after a login a new friend's level-up can come first: taken for
+        // you until they join, or until you level up yourself.
+        apply(&mut c, &ev(EventKind::LoggedIn));
+        apply(&mut c, &level("RealYo", "Monk", 5));
+        assert_eq!(c.name.as_deref(), Some("RealYo"), "can't tell yet");
+        apply(&mut c, &took("life2"));
+        apply(&mut c, &level("FeaturingSwords", "Duelist", 12));
+        assert_eq!((c.name.as_deref(), c.level), (Some("FeaturingSwords"), 12), "back to you");
+        assert!(c.allocated.contains("melee1") && c.allocated.contains("life2"), "including the passive taken meanwhile");
+        apply(&mut c, &ev(EventKind::LoggedIn));
+        apply(&mut c, &level("RealYo", "Monk", 6));
+        assert_eq!(c.name.as_deref(), Some("FeaturingSwords"), "known now");
+
+        // Or until they join.
+        let mut c = Character::default();
+        apply(&mut c, &level("Main", "Duelist", 10));
+        apply(&mut c, &took("melee1"));
+        apply(&mut c, &ev(EventKind::LoggedIn));
+        apply(&mut c, &level("Friend", "Monk", 3));
+        apply(&mut c, &took("life1"));
+        apply(&mut c, &ev(EventKind::PlayerJoinedArea { character: "Friend".into() }));
+        assert_eq!((c.name.as_deref(), c.level), (Some("Main"), 10), "back to you once they join");
+        assert!(c.allocated.contains("melee1") && c.allocated.contains("life1"));
 
         // A friend already seen joining never takes over, even as the first name.
         let mut c = Character::default();
         apply(&mut c, &ev(EventKind::PlayerLeftArea { character: "BooKahki".into() }));
         apply(&mut c, &level("BooKahki", "Ranger", 3));
         assert_eq!(c.name, None);
-        // A real switch to your alt still works.
+        // A real switch to your alt, through character select, still works.
         apply(&mut c, &level("Main", "Duelist", 20));
+        apply(&mut c, &ev(EventKind::LoggedIn));
         apply(&mut c, &level("Alt", "Witch", 2));
         assert_eq!(c.name.as_deref(), Some("Alt"));
+    }
+
+    /// Your buddy's case: their Lifeline, your level-ups in their log. The
+    /// notable they took between yours stays taken.
+    #[test]
+    fn a_party_members_level_up_never_loses_your_passives() {
+        let mut c = Character::default();
+        let level = |name: &str, level: u32| ev(EventKind::LevelUp { character: name.into(), class: "Monk".into(), level });
+        apply(&mut c, &ev(EventKind::LoggedIn));
+        apply(&mut c, &level("RealYo", 8));
+        apply(&mut c, &level("FeaturingSwords", 11));
+        apply(&mut c, &ev(EventKind::PassiveAllocated { id: "evasion_and_energy_shield35_".into(), name: "Mindful Awareness".into() }));
+        apply(&mut c, &level("RealYo", 9));
+        assert_eq!(c.name.as_deref(), Some("RealYo"));
+        assert!(c.allocated.contains("evasion_and_energy_shield35_"));
     }
 
     /// Replays a real log: `LIFELINE_CLIENT_LOG=<Client.txt> cargo test -p
@@ -277,11 +354,16 @@ mod tests {
         let path = std::env::var("LIFELINE_CLIENT_LOG").expect("LIFELINE_CLIENT_LOG");
         let bytes = std::fs::read(path).unwrap();
         let mut c = Character::default();
+        let mut you = Vec::new();
         for line in String::from_utf8_lossy(&bytes).lines() {
             if let Some(e) = client_log::parse_line(line) {
                 apply(&mut c, &e);
+                if c.name.is_some() && you.last() != Some(&c.name) {
+                    you.push(c.name.clone());
+                }
             }
         }
+        println!("you were: {:?}", you.iter().flatten().collect::<Vec<_>>());
         println!("ends on {:?} ({} level {}), {} other players known", c.name, c.class, c.level, c.strangers.len());
         assert!(c.name.as_ref().map_or(true, |n| !c.strangers.contains(n)));
     }

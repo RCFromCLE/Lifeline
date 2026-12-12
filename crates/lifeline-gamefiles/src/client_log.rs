@@ -76,6 +76,9 @@ pub enum EventKind {
         character: String,
     },
     TradeAccepted,
+    /// `Connected to dal.login.pathofexile2.com in 51ms.`: the game started or
+    /// went back to character select. Only after one can your character change.
+    LoggedIn,
     AfkMode {
         on: bool,
     },
@@ -94,6 +97,7 @@ struct Patterns {
     planner: Regex,
     joined: Regex,
     left: Regex,
+    login: Regex,
     afk: Regex,
 }
 
@@ -114,6 +118,7 @@ fn patterns() -> &'static Patterns {
             planner: re(r"^\[BuildPlanner\] Successfully loaded build '(.*)'$"),
             joined: re(r"^: (\S+) has joined the area\.$"),
             left: re(r"^: (\S+) has left the area\.$"),
+            login: re(r"^Connected to \S*login\S* in \d+ms\.$"),
             afk: re(r"^: AFK mode is now (ON|OFF)\."),
         }
     })
@@ -192,6 +197,9 @@ fn parse_body(p: &Patterns, body: &str) -> Option<EventKind> {
         return Some(EventKind::PlayerLeftArea {
             character: c[1].to_owned(),
         });
+    }
+    if p.login.is_match(body) {
+        return Some(EventKind::LoggedIn);
     }
     if body == ": Trade accepted." {
         return Some(EventKind::TradeAccepted);
@@ -358,6 +366,11 @@ mod tests {
             kind("2026/09/15 01:18:16 372412718 3ef23348 [INFO Client 38976] : Trade accepted."),
             Some(EventKind::TradeAccepted)
         );
+        assert_eq!(
+            kind("2026/12/11 19:42:28 789000000 1f8b5a2c [INFO Client 20676] Connected to dal.login.pathofexile2.com in 47ms."),
+            Some(EventKind::LoggedIn)
+        );
+        assert_eq!(kind("2026/12/11 19:42:28 789000000 1f8b5a2c [INFO Client 20676] Connecting to instance server at 1.2.3.4:21360"), None);
     }
 
     #[test]
