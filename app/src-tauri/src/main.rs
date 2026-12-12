@@ -16,6 +16,7 @@ mod chime;
 mod filter;
 mod game;
 mod gamedata;
+mod icons;
 mod mcp;
 mod overlay;
 mod setup;
@@ -139,6 +140,14 @@ async fn showcase(app: AppHandle, prefs: lifeline_model::Preferences) -> serde_j
 #[tauri::command]
 async fn class_art(app: AppHandle) -> serde_json::Value {
     tauri::async_runtime::spawn_blocking(move || wizard::art(&app.state::<AppState>()))
+        .await
+        .unwrap_or_default()
+}
+
+/// The game's art for gems and passives (see icons.rs).
+#[tauri::command]
+async fn game_icons(app: AppHandle) -> serde_json::Value {
+    tauri::async_runtime::spawn_blocking(move || icons::icons(&app.state::<AppState>()))
         .await
         .unwrap_or_default()
 }
@@ -427,6 +436,7 @@ fn main() {
             build_alignment,
             showcase,
             class_art,
+            game_icons,
             active_saved,
             library,
             save_idea,

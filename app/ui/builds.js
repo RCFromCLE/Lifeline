@@ -279,7 +279,10 @@ $("modal-x").addEventListener("click", closeModal);
 $("build-modal").addEventListener("click", ev => { if (ev.target === $("build-modal")) closeModal(); });
 document.addEventListener("keydown", ev => { if (ev.key === "Escape") closeModal(); });
 
-const skillLine = s => `<li><span class="gem">${esc(s.gem)}</span>${s.supports?.length ? ` <span class="sups">+ ${s.supports.map(esc).join(", ")}</span>` : ""}</li>`;
+// A gem by name with the game's icon, and what it does on hover.
+const gemName = (name, attr) => `<span class="gem-h" title="${esc(gemText(name, false))}">${gemIcon(name, false, attr)}<span class="gem">${esc(name)}</span></span>`;
+const supChips = (names, attrs) => `<span class="sup-chips">${names.map((x, i) => `<span class="sup" title="${esc(gemText(x, true))}">${gemIcon(x, true, attrs?.[i])}${esc(x)}</span>`).join("")}</span>`;
+const skillLine = s => `<li class="gem-row">${gemName(s.gem)}${s.supports?.length ? supChips(s.supports) : ""}</li>`;
 const list = (title, items, ordered = false) => items?.length
   ? `<div class="d-sec"><h3>${title}</h3><${ordered ? "ol" : "ul"}>${items.map(x => typeof x === "string" ? `<li>${esc(x)}</li>` : skillLine(x)).join("")}</${ordered ? "ol" : "ul"}></div>` : "";
 
@@ -287,7 +290,7 @@ const list = (title, items, ordered = false) => items?.length
 // passives, ascendancy, gear and notes for each stage.
 function actPlan(steps) {
   if (!steps?.length) return "";
-  const skill = s => `<li><b>${esc(s.gem)}</b>${s.from_level ? ` <span class="ap-lvl">from level ${s.from_level}</span>` : ""}${s.supports?.length ? `<div class="ap-sup">${s.supports.map(esc).join(" · ")}</div>` : ""}${s.note ? `<div class="ap-note">${esc(s.note)}</div>` : ""}</li>`;
+  const skill = s => `<li class="gem-row">${gemName(s.gem)}${s.from_level ? ` <span class="ap-lvl">from level ${s.from_level}</span>` : ""}${s.supports?.length ? `<div class="ap-sup">${supChips(s.supports)}</div>` : ""}${s.note ? `<div class="ap-note">${esc(s.note)}</div>` : ""}</li>`;
   return `<div class="d-sec act-plan"><h3>Act by act</h3>${steps.map((st, i) => `
     <details class="ap-step" ${i === 0 ? "open" : ""}>
       <summary><b>${esc(st.stage)}</b>${st.levels ? ` <span class="ap-lvl">levels ${esc(st.levels)}</span>` : ""}</summary>
@@ -303,7 +306,7 @@ function actPlan(steps) {
 // Optional early skills beside the plan's few (Acts 1–2), for a thin kit.
 function earlyOptions(opts) {
   if (!opts?.length) return "";
-  const li = s => `<li><b>${esc(s.gem)}</b>${s.from_level ? ` <span class="ap-lvl">from level ${s.from_level}</span>` : ""}${s.supports?.length ? `<div class="ap-sup">${s.supports.map(esc).join(" · ")}</div>` : ""}${s.note ? `<div class="ap-note">${esc(s.note)}</div>` : ""}</li>`;
+  const li = s => `<li class="gem-row">${gemName(s.gem)}${s.from_level ? ` <span class="ap-lvl">from level ${s.from_level}</span>` : ""}${s.supports?.length ? `<div class="ap-sup">${supChips(s.supports)}</div>` : ""}${s.note ? `<div class="ap-note">${esc(s.note)}</div>` : ""}</li>`;
   return `<div class="d-sec act-plan early-opts"><h3>Optional early skills (Acts 1–2)</h3>
     <p class="hint" style="margin:0 0 6px">Not part of the plan. Use one if the gem drops or you have a spare cut while the plan has only a couple of skills.</p>
     <ul>${opts.map(li).join("")}</ul></div>`;
@@ -548,11 +551,11 @@ function refreshAlignment() {
         <div class="grow"><div class="bars" style="grid-template-columns:110px 1fr"><span>Passives</span><div class="b"><i class="hc" style="width:${p.percent}%"></i></div></div>
         <div class="hint" style="margin:6px 0 0">${p.allocated_of_plan} of ${p.planned} planned passives for ${esc(a.stage)} allocated · ${p.off_plan.length} off-plan</div></div></div>
       <div class="d-grid">
-        <div class="d-sec"><h3>Take next</h3><ul>${p.missing.slice(0, 10).map(m => `<li class="${m.notable ? "notable" : ""}">${esc(m.name)}</li>`).join("") || "<li>Nothing — on plan</li>"}</ul>${p.missing.length > 10 ? `<div class="hint">+${p.missing.length - 10} more</div>` : ""}</div>
+        <div class="d-sec"><h3>Take next</h3><ul>${p.missing.slice(0, 10).map(m => `<li class="pi-row ${m.notable ? "notable" : ""}">${passiveIcon(m.icon, m.kind, { asc: m.ascendancy, state: "next", px: m.kind === "minor" ? 22 : 30 })}<span>${esc(m.name)}</span></li>`).join("") || "<li>Nothing — on plan</li>"}</ul>${p.missing.length > 10 ? `<div class="hint">+${p.missing.length - 10} more</div>` : ""}</div>
         <div class="d-sec"><h3>Off-plan passives</h3><ul>${p.off_plan.slice(0, 10).map(n => `<li>${esc(n)}</li>`).join("") || "<li>None</li>"}</ul></div>
-        <div class="d-sec"><h3>Skills for this stage</h3><ul class="gem-list">${a.skills.map(s => `<li>${gemDot(s.attr)}<span class="gem">${esc(s.skill)}</span>${s.supports.length ? `<div class="sups">${s.supports.map((x, i) => `${gemDot(s.support_attrs?.[i])}${esc(x)}`).join(" ")}</div>` : ""}</li>`).join("") || "<li>—</li>"}</ul>
+        <div class="d-sec"><h3>Skills for this stage</h3><ul class="gem-list">${a.skills.map(s => `<li class="gem-row">${gemName(s.skill, s.attr)}${s.supports.length ? `<div class="sups">${supChips(s.supports, s.support_attrs)}</div>` : ""}</li>`).join("") || "<li>—</li>"}</ul>
           <div class="hint">The game doesn't log gems, so this is the plan to socket.</div></div>
-        ${a.options?.length ? `<div class="d-sec early-opts"><h3>Optional early skills</h3><ul class="gem-list">${a.options.map(o => `<li class="${o.from_level > a.character.level ? "later" : ""}">${gemDot(o.attr)}<span class="gem">${esc(o.skill)}</span>${o.from_level ? ` <span class="ap-lvl">level ${o.from_level}</span>` : ""}${o.supports.length ? `<div class="sups">${o.supports.map(esc).join(" · ")}</div>` : ""}${o.note ? `<div class="ap-note">${esc(o.note)}</div>` : ""}</li>`).join("")}</ul>
+        ${a.options?.length ? `<div class="d-sec early-opts"><h3>Optional early skills</h3><ul class="gem-list">${a.options.map(o => `<li class="gem-row ${o.from_level > a.character.level ? "later" : ""}">${gemName(o.skill, o.attr)}${o.from_level ? ` <span class="ap-lvl">level ${o.from_level}</span>` : ""}${o.supports.length ? `<div class="sups">${supChips(o.supports)}</div>` : ""}${o.note ? `<div class="ap-note">${esc(o.note)}</div>` : ""}</li>`).join("")}</ul>
           <div class="hint">Not in the plan: use one if it drops or you have a spare gem cut.</div></div>` : ""}
       </div>`;
     if (typeof refreshTree === "function") refreshTree();
@@ -561,6 +564,8 @@ function refreshAlignment() {
 
 $("following").addEventListener("click", () => { document.querySelector('.tab[data-tab="build"]').click(); showSub("current"); });
 $("align-refresh").addEventListener("click", refreshAlignment);
+// The game's icons arrived: redraw what shows gems and passives.
+window.addEventListener("icons", () => { if (CURRENT) refreshAlignment(); });
 listen("imported", ({ payload }) => { const first = !CURRENT; renderCurrent(payload); if (first && !userPickedSub) showSub("current"); });
 let alignThrottle = 0;
 listen("character", () => { if (CURRENT && Date.now() - alignThrottle > 5000) { alignThrottle = Date.now(); refreshAlignment(); } });

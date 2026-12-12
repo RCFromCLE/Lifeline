@@ -46,9 +46,9 @@ function renderSkills(snap) {
   $("s-meta").textContent = p ? `${p.stage} · level ${p.level}` : "";
   $("s-skills").innerHTML = p ? p.skills.map(s => `
     <div class="s-card">
-      <div class="top"><span class="nm">${escapeHtml(s.name)}</span><span class="btnchip">${escapeHtml(s.button)}</span></div>
+      <div class="top">${gemIcon(s.name, false, "", "34px")}<span class="nm">${escapeHtml(s.name)}</span><span class="btnchip">${escapeHtml(s.button)}</span></div>
       <div class="role">${escapeHtml(s.role)}</div>
-      <ol class="s-sups">${(s.supports || []).map((x, i) => `<li title="${escapeHtml(x.why)}"><span class="ord">${i + 1}.</span><span class="sn">${escapeHtml(x.name)}</span><span class="sw">${escapeHtml(x.why)}</span></li>`).join("")}</ol>
+      <ol class="s-sups">${(s.supports || []).map((x, i) => `<li title="${escapeHtml(x.why)}"><span class="ord">${i + 1}.</span>${gemIcon(x.name, true, "", "24px")}<span class="sn">${escapeHtml(x.name)}</span><span class="sw">${escapeHtml(x.why)}</span></li>`).join("")}</ol>
       ${s.notes ? `<div class="notes">${escapeHtml(s.notes)}</div>` : ""}
     </div>`).join("") : "";
   $("s-rotations").innerHTML = p ? p.rotations.map(r => `
@@ -57,6 +57,8 @@ function renderSkills(snap) {
 }
 $("s-run").addEventListener("click", () => invoke("run_skills").catch(e => toast(e, "err")));
 listen("skills", ({ payload }) => renderSkills(payload));
+// The game's icons arrived: redraw the skills with them.
+window.addEventListener("icons", () => invoke("skills_snapshot").then(renderSkills).catch(() => {}));
 listen("skills-status", ({ payload }) => { $("s-status").textContent = payload.text || ""; $("s-run").disabled = !!payload.busy; });
 
 // ---- build import ----

@@ -20,12 +20,18 @@ const SYMBOL = {
 };
 const SYMBOL_NAME = { minor: "Minor passive", notable: "Major passive (notable)", keystone: "Keystone" };
 
-function showPassive(kind, html, cls = "", symbol = null, attr = "") {
+// The passive's own icon from the tree when the art is loaded, else the symbol.
+function symbolHtml(symbol, node, px) {
+  return (node && passiveIcon(node.icon, symbol, { asc: !!node.ascendancy, state: "next", px })) || SYMBOL[symbol] || "";
+}
+
+function showPassive(kind, html, cls = "", symbol = null, attr = "", node = null) {
   el("k").textContent = locked ? kind : "Drag to move";
   el("name").innerHTML = html;
   el("name").className = `name ${cls}`;
-  el("sym").innerHTML = symbol ? SYMBOL[symbol] || "" : "";
-  el("sym").className = `sym ${attr}`;
+  const art = symbol && node && !attr ? passiveIcon(node.icon, symbol, { asc: !!node.ascendancy, state: "next", px: symbol === "minor" ? 24 : 30 }) : "";
+  el("sym").innerHTML = art || (symbol ? SYMBOL[symbol] || "" : "");
+  el("sym").className = `sym ${attr}${art ? " art" : ""}`;
   el("sym").title = symbol ? SYMBOL_NAME[symbol] || "" : "";
   el("pill").className = "pill";
 }
@@ -33,16 +39,16 @@ function showPassive(kind, html, cls = "", symbol = null, attr = "") {
 function renderSkills(a) {
   el("stage").textContent = `${a.stage} skills`;
   el("skills").innerHTML = (a.skills || []).map(s => `<li>
-      <div>${gemDot(s.attr)}<span class="gem">${escapeHtml(s.skill)}</span></div>
+      <div class="sk-h">${gemIcon(s.skill, false, s.attr)}<span class="gem">${escapeHtml(s.skill)}</span></div>
       <div class="sups">${s.supports.length
-        ? s.supports.map((x, i) => `<span>${gemDot(s.support_attrs?.[i])}${escapeHtml(x)}</span>`).join("")
+        ? s.supports.map((x, i) => `<span>${gemIcon(x, true, s.support_attrs?.[i])}${escapeHtml(x)}</span>`).join("")
         : `<span class="none">No supports planned</span>`}</div>
     </li>`).join("") || `<li class="none">No skills planned for this stage.</li>`;
   // Optional early skills (Acts 1–2), names only: the overlay stays small.
   const opts = a.options || [];
   if (opts.length) {
     el("skills").innerHTML += `<li class="opt"><div><span class="k">Optional</span></div>
-      <div class="sups">${opts.map(o => `<span>${gemDot(o.attr)}${escapeHtml(o.skill)}${o.from_level > (a.character?.level || 0) ? ` <span class="none">lvl ${o.from_level}</span>` : ""}</span>`).join("")}</div></li>`;
+      <div class="sups">${opts.map(o => `<span>${gemIcon(o.skill, false, o.attr)}${escapeHtml(o.skill)}${o.from_level > (a.character?.level || 0) ? ` <span class="none">lvl ${o.from_level}</span>` : ""}</span>`).join("")}</div></li>`;
   }
 }
 
@@ -66,7 +72,7 @@ async function refresh() {
   const attr = next.name.match(/^Attribute → (\w+)$/);
   const kind = next.kind || (next.notable ? "notable" : "minor");
   if (attr) showPassive("Next passive", `Attribute: <span class="${ATTR[attr[1]] || ""}">${escapeHtml(attr[1])}</span>`, "", "minor", ATTR[attr[1]] || "");
-  else showPassive("Next passive", escapeHtml(next.name), kind === "minor" ? "" : "notable", kind);
+  else showPassive("Next passive", escapeHtml(next.name), kind === "minor" ? "" : "notable", kind, "", next);
 }
 
 // Click the passive: the next 5 after it, and the notable the path heads for
@@ -79,7 +85,7 @@ function passiveHtml(m) {
   const attr = m.name.match(/^Attribute → (\w+)$/);
   if (attr) return `<span class="sym ${ATTR[attr[1]] || ""}">${SYMBOL.minor}</span><span>Attribute: <span class="${ATTR[attr[1]] || ""}">${escapeHtml(attr[1])}</span></span>`;
   const kind = m.kind || (m.notable ? "notable" : "minor");
-  return `<span class="sym">${SYMBOL[kind] || ""}</span><span class="${kind === "minor" ? "" : "notable"}">${escapeHtml(m.name)}</span>`;
+  return `<span class="sym">${symbolHtml(kind, m, kind === "minor" ? 20 : 26)}</span><span class="${kind === "minor" ? "" : "notable"}">${escapeHtml(m.name)}</span>`;
 }
 function renderThen(missing) {
   el("then").classList.toggle("hidden", !showThen || !missing.length);
@@ -136,5 +142,7 @@ listen("passive-taken", ({ payload }) => {
 });
 listen("character", () => schedule());
 listen("imported", () => schedule(100));
+// The game's icons arrived: redraw with them.
+window.addEventListener("icons", () => schedule(50));
 setInterval(refresh, 30000);
 refresh();

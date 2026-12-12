@@ -29,7 +29,7 @@
   gh attestation verify Lifeline_<version>_x64-setup.exe -R RCFromCLE/Lifeline
   ```
 
-- **No account, no tracking.** It doesn't ask for your Path of Exile login and sends nothing about you anywhere. It goes online only to download public data: game data (RePoE), GGG's passive tree and class art, a Path of Building link you import, unique item stats from the poe2wiki, this repository's latest version number, and NeverSink's filter when you click Install.
+- **No account, no tracking.** It doesn't ask for your Path of Exile login and sends nothing about you anywhere. It goes online only to download public data: game data and gem icons (RePoE), GGG's passive tree with its class art and passive icons, a Path of Building link you import, unique item stats from the poe2wiki, this repository's latest version number, and NeverSink's filter when you click Install.
 - **Free, always.** No price, no premium tier, no ads. Builds are credited to their authors, with links to every source on each build's page.
 
 ## What's in it
@@ -57,13 +57,14 @@
 | Druid | Oracle 9 · Shaman 9 |
 
 **Passives**
-- How much of the plan you've taken, the next passives in order, and anything off-plan.
+- How much of the plan you've taken, the next passives in order (each with its icon from the tree), and anything off-plan.
 - The passive tree with the plan numbered in the order to take it, stage by stage.
 - The stat to pick on each "+5 to any Attribute" node, worked out from the build's gems and gear.
 
 **Skills**
 - The skills and supports to socket for your stage, with only supports you can cut by then and that fit your weapon.
 - Optional early skills while you're in Acts 1 and 2.
+- Every gem shows the game's own art: an active's skill icon, a support's gem. Hover one to see what it does.
 - **Suggest skills & rotations**: which button each skill goes on (PlayStation, Xbox or keyboard), and rotations for clearing, bossing and emergencies.
 
 **In game** (optional, Settings → In game)
@@ -74,7 +75,7 @@
 - Unlock it to drag it anywhere, then lock it. It stays there, and it never takes focus from the game.
 
 **Dashboard**
-- A second-screen view of your skills, supports and next passives.
+- A second-screen view of your skills, supports and next passives, with the game's icons and a line on what each support does.
 
 **Item filter** (Settings → Item filter)
 - Installs NeverSink's item filter (default style, all seven strictness levels) into the game's folder, straight from NeverSink's GitHub, and offers updates when a new version is out. Nothing is downloaded until you click Install.

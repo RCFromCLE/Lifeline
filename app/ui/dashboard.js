@@ -1,7 +1,7 @@
 // Playthrough dashboard (second screen): skills and their supports, the
 // next passives to take and those taken, and the playthrough log from the
-// game. Plain text: no tree drawing, no chips; hover a notable or keystone
-// to see what it does.
+// game. Gems and passives show the game's own icons; hover one to see what
+// it does.
 const $ = id => document.getElementById(id);
 const esc = s => escapeHtml(s ?? "");
 
@@ -40,17 +40,21 @@ function renderSkills(a, coach) {
   }
   $("d-skills").innerHTML = skills.map(s => {
     const cs = coachFor(s.name);
+    // Each support: its gem, its name, and why it's there (the coach's
+    // reason, else what the gem does).
     const sups = s.supports.length
       ? s.supports.map(x => {
-        const why = whyFor(cs, x.name);
-        return `<li><span class="sn">${esc(x.name)}</span>${why ? `<span class="sw">${esc(why)}</span>` : ""}</li>`;
+        const why = whyFor(cs, x.name) || gemEntry(x.name, true)?.[1] || "";
+        return `<li data-gem="${esc(x.name)}" data-sup="1">${gemIcon(x.name, true, x.attr, "2.1rem")}
+          <div class="st"><span class="sn">${esc(x.name)}</span>${why ? `<span class="sw">${esc(why)}</span>` : ""}</div></li>`;
       }).join("")
       : `<li class="empty">No supports planned</li>`;
     return `<div class="sk">
-      <div class="sk-top"><span class="sk-name">${esc(s.name)}</span>
+      <div class="sk-top" data-gem="${esc(s.name)}">${gemIcon(s.name, false, s.attr, "3rem")}
+        <div class="sk-title"><span class="sk-name">${esc(s.name)}</span>
+          ${cs?.role ? `<span class="sk-role">${esc(cs.role)}</span>` : ""}</div>
         ${cs?.button ? `<span class="sk-key">${esc(cs.button)}</span>` : ""}
         <span class="sk-count">${s.supports.length} support${s.supports.length === 1 ? "" : "s"}</span></div>
-      ${cs?.role ? `<div class="sk-role">${esc(cs.role)}</div>` : ""}
       <ol class="sk-sups">${sups}</ol>
     </div>`;
   }).join("") + earlyOptions(a);
@@ -64,7 +68,10 @@ function earlyOptions(a) {
   const lvl = a.character?.level || 0;
   return `<div class="sk opt">
       <div class="sk-top"><span class="sk-name">Optional early skills</span><span class="sk-count">not in the plan</span></div>
-      <ol class="sk-sups">${opts.map(o => `<li><span class="sn">${esc(o.skill)}${o.from_level > lvl ? ` (level ${o.from_level})` : ""}${o.supports.length ? ` + ${o.supports.map(esc).join(", ")}` : ""}</span>${o.note ? `<span class="sw">${esc(o.note)}</span>` : ""}</li>`).join("")}</ol>
+      <ol class="sk-sups">${opts.map(o => `<li class="${o.from_level > lvl ? "later" : ""}" data-gem="${esc(o.skill)}">${gemIcon(o.skill, false, o.attr, "2.1rem")}
+        <div class="st"><span class="sn">${esc(o.skill)}${o.from_level > lvl ? ` <span class="lv">level ${o.from_level}</span>` : ""}</span>
+          ${o.supports.length ? `<span class="os">${o.supports.map(x => `<span data-gem="${esc(x)}" data-sup="1">${gemIcon(x, true, "", "1.4rem")}${esc(x)}</span>`).join("")}</span>` : ""}
+          ${o.note ? `<span class="sw">${esc(o.note)}</span>` : ""}</div></li>`).join("")}</ol>
     </div>`;
 }
 
@@ -85,7 +92,7 @@ function renderPassives(a) {
 
   const next = TPLAN.next;
   $("d-next").innerHTML = next.length
-    ? next.slice(0, NEXT_SHOWN).map(n => `<li class="${n.notable ? "notable" : ""}" ${n.notable || n.keystone ? `data-tip="${n.skill}"` : ""}>${esc(n.name)}</li>`).join("")
+    ? next.slice(0, NEXT_SHOWN).map((n, i) => `<li class="${n.notable ? "notable" : ""}" ${n.notable || n.keystone ? `data-tip="${n.skill}"` : ""}><span class="nn">${i + 1}</span>${nodeIcon(n, "next")}<span>${esc(n.name)}</span></li>`).join("")
     : `<li style="list-style:none" class="hint">Every planned passive for this stage is taken.</li>`;
   $("d-next-more").textContent = next.length > NEXT_SHOWN ? `Then ${next.length - NEXT_SHOWN} more for ${TPLAN.stage}.` : "";
 
@@ -104,12 +111,18 @@ function renderPassives(a) {
     }
   }
   big.sort((x, y) => (y.keystone - x.keystone) || x.name.localeCompare(y.name));
-  const bigLines = big.map(b => `<div class="tk big ${b.keystone ? "ks" : ""} ${b.off ? "off" : ""}" data-tip="${b.skill}">${esc(b.name)}${b.off ? ` <span class="tk-off">off-plan</span>` : ""}</div>`);
+  const bigLines = big.map(b => `<div class="tk big ${b.keystone ? "ks" : ""} ${b.off ? "off" : ""}" data-tip="${b.skill}">${nodeIcon(TPLAN.details[b.skill] || { keystone: b.keystone, notable: true }, "taken")}<span>${esc(b.name)}${b.off ? ` <span class="tk-off">off-plan</span>` : ""}</span></div>`);
   const smallLine = [...small.values()].sort((x, y) => y.n - x.n)
     .map(e => `<span class="${e.off ? "tk-offtext" : ""}">${esc(e.name)}${e.n > 1 ? ` ×${e.n}` : ""}</span>`).join(" · ");
   $("d-taken").innerHTML = (bigLines.join("") + (smallLine ? `<div class="tk small">${smallLine}</div>` : ""))
     || `<p class="hint">${TPLAN.allocated_seen ? "None yet." : "Nothing seen in the game log yet. Allocate a point in game and it shows here."}</p>`;
-  $("d-asc").innerHTML = TPLAN.ascendancy.map(x => `<li class="${x.taken ? "done" : ""}">${x.taken ? "✓ " : ""}${esc(x.name)}</li>`).join("") || `<li>—</li>`;
+  $("d-asc").innerHTML = TPLAN.ascendancy.map(x => `<li class="${x.taken ? "done" : ""}">${passiveIcon(x.icon, x.notable ? "notable" : "minor", { asc: true, state: x.taken ? "taken" : "open", px: remPx(2.8) })}<span>${x.taken ? "✓ " : ""}${esc(x.name)}</span></li>`).join("") || `<li>—</li>`;
+}
+
+// A planned passive's icon in its frame (detail from tree_plan).
+function nodeIcon(n, state) {
+  const kind = n.keystone ? "keystone" : n.notable ? "notable" : "minor";
+  return passiveIcon(n.icon, kind, { asc: !!n.ascendancy, state, px: remPx(kind === "minor" ? 2.1 : kind === "notable" ? 2.7 : 3) });
 }
 
 // ---- refresh (debounced; game events arrive in bursts) ----
@@ -178,11 +191,19 @@ function nodeStats(skill) {
   return { name: d?.name || pos?.[3] || "Passive", stats: d?.stats || [] };
 }
 document.addEventListener("mouseover", ev => {
-  const host = ev.target.closest("[data-tip]");
+  const host = ev.target.closest("[data-tip], [data-gem]");
   const tip = $("d-tip");
   if (!host) { tip.classList.add("hidden"); return; }
-  const { name, stats } = nodeStats(host.dataset.tip);
-  tip.innerHTML = `<b>${esc(name)}</b>${stats.length ? stats.map(s => `<div>${esc(s)}</div>`).join("") : `<div class="hint">No details</div>`}`;
+  if (host.dataset.gem) {
+    // A gem: what it does, from the game data.
+    const e = gemEntry(host.dataset.gem, !!host.dataset.sup);
+    if (!e) { tip.classList.add("hidden"); return; }
+    tip.innerHTML = `<div class="tip-gem">${gemIcon(host.dataset.gem, !!host.dataset.sup, "", "3.2rem")}<b>${esc(host.dataset.gem)}</b></div>` +
+      [e[1], ...(e[2] || [])].filter(Boolean).map(s => `<div>${esc(s)}</div>`).join("");
+  } else {
+    const { name, stats } = nodeStats(host.dataset.tip);
+    tip.innerHTML = `<b>${esc(name)}</b>${stats.length ? stats.map(s => `<div>${esc(s)}</div>`).join("") : `<div class="hint">No details</div>`}`;
+  }
   const r = host.getBoundingClientRect();
   tip.style.left = `${Math.min(r.left, window.innerWidth - 340)}px`;
   tip.style.top = `${r.bottom + 6}px`;
@@ -199,6 +220,8 @@ listen("feed", ({ payload }) => {
 listen("feed-all", ({ payload }) => renderFeed(payload));
 listen("imported", () => scheduleRefresh());
 listen("skills", () => scheduleRefresh());
+// The game's icons arrived: draw them.
+window.addEventListener("icons", () => scheduleRefresh());
 
 // Start once the page has loaded.
 document.addEventListener("DOMContentLoaded", async () => {

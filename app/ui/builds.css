@@ -62,3 +62,20 @@
 .rn-body ul { margin: 4px 0 8px; padding-left: 20px; }
 .rn-body li { margin-bottom: 3px; }
 .rn-body code { font-size: 13px; }
+
+/* Gems with the game's icons (art.css): the skill, then its supports as chips. */
+.gem-h { display: inline-flex; align-items: center; gap: 8px; vertical-align: middle; }
+.gem-h .gi-sk { width: 30px; height: 30px; }
+.gem-h .gd { margin: 0; }
+.gem-row .gem { font-weight: 700; color: var(--gold-2); }
+.sup-chips { display: flex; flex-wrap: wrap; gap: 4px 6px; margin: 5px 0 2px 38px; }
+.sup { display: inline-flex; align-items: center; gap: 5px; padding: 2px 9px 2px 3px; border: 1px solid rgba(217, 169, 87, 0.28); border-radius: 999px;
+  background: rgba(40, 30, 20, 0.7); color: var(--text); font-size: 13.5px; white-space: nowrap; cursor: help; }
+.sup .gi-sup { width: 22px; height: 22px; }
+.sup .gd { margin: 0 2px 0 5px; }
+.gem-h { cursor: help; }
+.gem-h[title=""], .sup[title=""] { cursor: default; }
+.ap-sup .sup-chips, .sups .sup-chips { margin-left: 38px; }
+.gem-list .sups { margin: 0; display: block; }
+/* Take next: each passive with its tree icon. */
+.pi-row { display: flex; align-items: center; gap: 7px; min-height: 28px; list-style: none; }

@@ -37,6 +37,9 @@ pub struct TreeNode {
     pub is_keystone: bool,
     #[serde(default)]
     pub stats: Vec<String>,
+    /// The node's art in the export's sprite sheet (`Art/2DArt/SkillIcons/….png`).
+    #[serde(default, deserialize_with = "null_as_empty")]
+    pub icon: String,
     #[serde(default, deserialize_with = "node_ids")]
     pub out: Vec<u32>,
     #[serde(default, rename = "in", deserialize_with = "node_ids")]

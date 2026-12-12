@@ -39,23 +39,33 @@ body.dash::after { display: none; }
 .dcol h3 { margin: 0 0 0.45rem; font-family: var(--display); font-size: 0.95rem; color: var(--gold); letter-spacing: 0.5px; }
 .dash .hint { color: var(--muted); font-size: 0.95rem; }
 
-/* ---- skills (gem dots .gd live in theme.css) ---- */
+/* ---- skills: the game's gem icons (art.css), dots when offline ---- */
 .sk-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 0.9rem; padding-right: 0.3rem; }
 .sk { padding: 0.7rem 0.9rem; border: 1px solid var(--line); border-radius: var(--radius); background: rgba(33, 25, 19, 0.85); }
-.sk-top { display: flex; align-items: center; gap: 0.6rem; }
-.sk-name { font-family: var(--display); font-weight: 700; font-size: 1.15rem; color: var(--gold-3); flex: 1; min-width: 0; }
+.sk-top { display: flex; align-items: center; gap: 0.75rem; }
+.sk-title { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sk-name { font-family: var(--display); font-weight: 700; font-size: 1.2rem; color: var(--gold-3); }
+.sk-top .gi-sk { border-width: 2px; }
 .sk-top .gd { width: 1.1rem; height: 1.1rem; }
 .btnchip { font-weight: 700; font-size: 1rem; padding: 0.1rem 0.6rem; border: 1px solid #8a6430; border-radius: 0.4rem; color: var(--gold-2); background: #2c2013; white-space: nowrap; }
-.sk-role { color: var(--muted); font-size: 1rem; margin-top: 0.2rem; }
-.sk-sups { list-style: none; margin: 0.6rem 0 0; padding: 0; display: flex; flex-direction: column; gap: 0.35rem; }
-.sk-sups li { display: flex; align-items: baseline; gap: 0.6rem; font-size: 1rem; }
-.sk-sups .sn { font-weight: 600; }
-.sk-sups .sw { color: var(--muted); font-size: 0.95rem; }
+.sk-role { color: var(--muted); font-size: 0.95rem; }
+.sk-sups { list-style: none; margin: 0.65rem 0 0; padding: 0.55rem 0 0 0.4rem; display: flex; flex-direction: column; gap: 0.5rem; border-top: 1px solid rgba(217, 169, 87, 0.15); }
+.sk-sups li { display: flex; align-items: center; gap: 0.65rem; font-size: 1rem; }
+.sk-sups li[data-gem] { cursor: help; }
+.sk-sups .st { min-width: 0; display: flex; flex-direction: column; }
+.sk-sups .sn { font-weight: 650; color: var(--text); }
+.sk-sups .sw { color: var(--muted); font-size: 0.9rem; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.sk-sups .gd { margin: 0 0.6rem; }
+.sk-sups .lv { color: var(--muted); font-weight: 400; font-size: 0.9rem; }
+.sk-sups .os { display: flex; flex-wrap: wrap; gap: 0.15rem 0.8rem; font-size: 0.9rem; color: var(--gold-2); }
+.sk-sups .os span { display: inline-flex; align-items: center; gap: 0.3rem; }
+.sk-sups li.later { opacity: 0.6; }
 .sk-sups .empty { color: var(--muted); font-size: 1rem; }
 .sk-count { color: var(--muted); font-size: 0.9rem; white-space: nowrap; }
 .sk.opt { opacity: 0.85; border-style: dashed; }
 .sk.opt .sk-name { color: var(--muted); font-size: 1rem; }
-.sk.opt .sk-sups li { flex-direction: column; gap: 0.1rem; }
+.sk.opt .sk-sups { border-top: none; padding-top: 0; }
+.sk.opt .sk-sups li { align-items: flex-start; }
 
 /* ---- passives ---- */
 .d-passives .tree-view { flex: 1.35; height: auto; min-height: 16rem; }
@@ -63,9 +73,9 @@ body.dash::after { display: none; }
 .d-passives .tree-legend { font-size: 0.85rem; }
 .p-lists { flex: 1; min-height: 0; margin-top: 0.9rem; display: grid; grid-template-columns: 1fr 1.25fr 0.9fr; gap: 1rem; }
 .p-col { min-height: 0; overflow-y: auto; padding-right: 0.3rem; }
-.d-next { margin: 0; padding-left: 1.5rem; font-size: 1rem; }
-.d-next li { margin-bottom: 0.25rem; }
-.d-next li::marker { color: var(--gold); font-weight: 700; }
+.d-next { margin: 0; padding: 0; list-style: none; font-size: 1rem; }
+.d-next li { margin-bottom: 0.2rem; display: flex; align-items: center; gap: 0.55rem; min-height: 2.7rem; }
+.d-next .nn { color: var(--gold); font-weight: 700; min-width: 1.2rem; text-align: right; font-size: 0.9rem; }
 .d-next li.notable { color: var(--gold-2); font-weight: 700; }
 .d-next .ac { font-weight: 800; margin-right: 0.3rem; }
 .d-taken { display: flex; flex-wrap: wrap; gap: 0.35rem 0.4rem; align-content: flex-start; }
@@ -75,14 +85,14 @@ body.dash::after { display: none; }
 .pt.off { border-color: #7a3a32; background: rgba(216, 87, 74, 0.1); color: #f0b3aa; }
 .pt .x { color: var(--muted); margin-left: 0.25rem; }
 .d-asc { list-style: none; margin: 0; padding: 0; font-size: 1rem; }
-.d-asc li { margin-bottom: 0.3rem; color: var(--muted); }
+.d-asc li { margin-bottom: 0.3rem; color: var(--muted); display: flex; align-items: center; gap: 0.5rem; }
 .d-asc li.done { color: var(--green); font-weight: 700; }
 
-/* Plain text, no chips or gem dots (owner's request). */
 .sk-key { color: var(--gold-2); font-weight: 700; font-size: 0.95rem; }
 .d-next li[data-tip], .tk[data-tip] { cursor: help; }
 .d-taken { display: block; }
 .tk { font-size: 1rem; margin-bottom: 0.25rem; }
+.tk.big { display: flex; align-items: center; gap: 0.5rem; }
 .tk.big { font-weight: 700; color: #cfe9c2; }
 .tk.ks { color: var(--gold-3); }
 .tk.off, .tk-offtext { color: #f0b3aa; }
@@ -94,6 +104,9 @@ body.dash::after { display: none; }
   background: rgba(14, 10, 7, 0.97); border: 1px solid rgba(217, 169, 87, 0.55); font-size: 0.95rem; pointer-events: none;
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.6); }
 .d-tip b { display: block; color: var(--gold-2); margin-bottom: 0.2rem; }
+.d-tip .tip-gem { display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.35rem; }
+.d-tip .tip-gem b { margin: 0; font-size: 1.05rem; }
+.d-tip div + div { margin-top: 0.15rem; }
 
 /* ---- playthrough log ---- */
 .feed { list-style: none; margin: 0; padding: 0; overflow-y: auto; flex: 1; min-height: 0; }

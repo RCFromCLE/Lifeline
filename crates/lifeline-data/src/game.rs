@@ -56,6 +56,9 @@ pub struct Gem {
     /// Actives: cast time and mana cost at gem levels 1 / 10 / 20.
     pub cast_time_ms: Option<u64>,
     pub mana_cost: Vec<(u32, u64)>,
+    /// The game's own art, as a path under [`REPOE_BASE`] (`Art/….webp`):
+    /// an active's skill-bar icon, a support's gem.
+    pub icon: Option<String>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -224,6 +227,17 @@ impl GameData {
             (desc, types, sets)
         };
 
+        let raw_bases = load("base_items")?;
+        // "Art/2DItems/Gems/…/X.dds" → "Art/2DItems/Gems/…/X.webp" (RePoE
+        // hosts the game's art converted); anything else isn't a path to use.
+        let art = |v: &Value| -> Option<String> {
+            let p = v.as_str()?.strip_suffix(".dds")?;
+            let plain = p.starts_with("Art/")
+                && !p.contains("..")
+                && p.chars().all(|c| c.is_ascii_alphanumeric() || matches!(c, '/' | '_' | '-' | '.'));
+            plain.then(|| format!("{p}.webp"))
+        };
+
         let mut gems = Vec::new();
         let raw_gems = load("skill_gems")?;
         let names: HashMap<String, String> = raw_gems
@@ -253,6 +267,9 @@ impl GameData {
             } else {
                 desc
             };
+            // Actives show their skill-bar icon; supports (which have none) their gem.
+            let gem_art = || g["base_item"]["id"].as_str().and_then(|b| art(&raw_bases[b]["visual_identity"]["dds_file"]));
+            let icon = if kind == "support" { gem_art() } else { art(&g["icon_dds_file"]).or_else(gem_art) };
             gems.push(Gem {
                 id: id.clone(),
                 name: name.to_owned(),
@@ -274,11 +291,12 @@ impl GameData {
                 support_effects,
                 cast_time_ms,
                 mana_cost,
+                icon,
             });
         }
 
         let mut bases = Vec::new();
-        for (id, b) in load("base_items")?.as_object().into_iter().flatten() {
+        for (id, b) in raw_bases.as_object().into_iter().flatten() {
             if b["release_state"].as_str() != Some("released") {
                 continue;
             }
@@ -570,7 +588,8 @@ mod tests {
         f.insert("skill_gems".into(), r#"{
             "Metadata/Items/Gems/SkillGemSpark": {"base_item": {"display_name": "Spark", "id": "Metadata/Items/Gems/SkillGemSpark", "release_state": "released"},
                 "gem_type": "active", "grants_skills": ["SparkPlayer"], "requirement_weights": {"dexterity": 0, "intelligence": 100, "strength": 0},
-                "tags": ["spell", "projectile", "lightning"], "recommended_supports": ["Metadata/Items/Gems/SupportGemPierce"]},
+                "tags": ["spell", "projectile", "lightning"], "recommended_supports": ["Metadata/Items/Gems/SupportGemPierce"],
+                "icon_dds_file": "Art/2DArt/SkillIcons/4k/SparkSkill.dds"},
             "Metadata/Items/Gems/SupportGemPierce": {"base_item": {"display_name": "Pierce I", "id": "Metadata/Items/Gems/SupportGemPierce", "release_state": "released"},
                 "gem_type": "support", "grants_skills": ["SupportPiercePlayer"], "requirement_weights": {"dexterity": 100, "intelligence": 0, "strength": 0},
                 "tags": ["support", "projectile"], "support_text": "Supports [Projectile|Projectile] skills, making them Pierce."},
@@ -581,7 +600,11 @@ mod tests {
         f.insert("skills".into(), r#"{"SparkPlayer": {"active_skill": {"description": "Launch a spray of sparking [Projectile|Projectiles].", "types": ["Spell", "Projectile", "Lightning"]}, "cast_time": 700, "per_level": {"1": {"costs": {"Mana": 5}}, "20": {"costs": {"Mana": 56}}}},
             "SupportPiercePlayer": {"support_gem": {"allowed_types": ["Projectile"], "excluded_types": ["ProjectileNoCollision"]}, "stat_sets": [{"static": {"stat_text": {"a": "[Projectile|Projectiles] from Supported Skills [Pierce] an Enemy"}}}]},
             "SupportMartialTempoPlayer": {"support_gem": {"allowed_types": ["Attack"], "excluded_types": []}}}"#.into());
-        f.insert("base_items".into(), r#"{"Metadata/Items/Armours/Boots/BootsDex1": {"name": "Lattice Sandals", "item_class": "Boots", "drop_level": 4, "release_state": "released", "implicits": [], "tags": ["boots", "armour", "default"], "properties": {"evasion": {"min": 22, "max": 22}}, "requirements": {"level": 4}}}"#.into());
+        f.insert("base_items".into(), r#"{"Metadata/Items/Gems/SupportGemPierce": {"name": "Pierce I", "item_class": "Support Skill Gem", "release_state": "released",
+                "visual_identity": {"dds_file": "Art/2DItems/Gems/New/NewSupport/PierceSupportGem.dds"}},
+            "Metadata/Items/Gems/SupportGemMartialTempo": {"name": "Rapid Attacks I", "item_class": "Support Skill Gem", "release_state": "released",
+                "visual_identity": {"dds_file": "../../evil.dds"}},
+            "Metadata/Items/Armours/Boots/BootsDex1": {"name": "Lattice Sandals", "item_class": "Boots", "drop_level": 4, "release_state": "released", "implicits": [], "tags": ["boots", "armour", "default"], "properties": {"evasion": {"min": 22, "max": 22}}, "requirements": {"level": 4}}}"#.into());
         f.insert("mods".into(), r#"{"ColdResist1": {"domain": "item", "generation_type": "suffix", "name": "of the Seal", "text": "+(6-10)% to [Resistances|Cold Resistance]", "required_level": 1, "spawn_weights": [{"tag": "armour", "weight": 1}, {"tag": "default", "weight": 0}]}}"#.into());
         f.insert(
             "uniques".into(),
@@ -608,6 +631,16 @@ mod tests {
             "leftovers are OR'ed"
         );
         assert!(!type_rule(&t(&["Attack", "NOT"]), &t(&["Attack"])));
+    }
+
+    #[test]
+    fn gems_carry_the_games_art() {
+        let d = GameData::parse("t", &files()).unwrap();
+        // Actives: the skill-bar icon; supports: the gem; as hosted .webp.
+        assert_eq!(d.gem_named("Spark").unwrap().icon.as_deref(), Some("Art/2DArt/SkillIcons/4k/SparkSkill.webp"));
+        assert_eq!(d.support_named("Pierce I").unwrap().icon.as_deref(), Some("Art/2DItems/Gems/New/NewSupport/PierceSupportGem.webp"));
+        // A path that isn't plainly under Art/ is dropped.
+        assert_eq!(d.support_named("Rapid Attacks I").unwrap().icon, None);
     }
 
     #[test]

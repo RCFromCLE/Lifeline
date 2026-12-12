@@ -139,7 +139,7 @@ main { min-width: 0; }
 .s-card .role { font-size: 13.5px; text-transform: uppercase; letter-spacing: .5px; color: var(--muted); }
 .btnchip { font-size: 13.5px; font-weight: 700; padding: 2px 9px; border-radius: 999px; background: #1d2a3d; color: #9fc4f0; border: 1px solid #34507a; white-space: nowrap; }
 .s-sups { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
-.s-sups li { font-size: 14.5px; display: flex; gap: 8px; align-items: baseline; }
+.s-sups li { font-size: 14.5px; display: flex; gap: 8px; align-items: center; }
 .s-sups .ord { color: var(--muted); font-size: 13.5px; min-width: 14px; }
 .s-sups .sn { color: var(--gold); white-space: nowrap; }
 .s-sups .sw { color: var(--muted); font-size: 13.5px; }

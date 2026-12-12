@@ -118,6 +118,8 @@ pub fn plan(state: &AppState, stage: Option<&str>) -> Result<Value, String> {
             "notable": node.is_some_and(|x| x.is_notable || x.is_keystone),
             "keystone": node.is_some_and(|x| x.is_keystone),
             "attr": pick,
+            "icon": node.map(|x| x.icon.clone()).unwrap_or_default(),
+            "ascendancy": node.is_some_and(|x| x.ascendancy_id.is_some()),
         })
     };
     let next: Vec<Value> = order.iter().copied().filter(|n| !allocated.contains(n)).map(detail).collect();
@@ -128,7 +130,7 @@ pub fn plan(state: &AppState, stage: Option<&str>) -> Result<Value, String> {
         .copied()
         .filter(|n| tree.is_ascendancy_point(*n))
         .filter_map(|n| tree.node_for(n, asc).map(|x| (n, x)))
-        .map(|(n, x)| json!({"name": x.name, "stats": x.stats, "notable": x.is_notable, "taken": allocated.contains(&n)}))
+        .map(|(n, x)| json!({"name": x.name, "stats": x.stats, "notable": x.is_notable, "icon": x.icon, "taken": allocated.contains(&n)}))
         .collect();
     // Planned and taken nodes, and every node this class sees as its own
     // passive (the layout carries the default names).
