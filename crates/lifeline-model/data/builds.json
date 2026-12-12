@@ -14075,7 +14075,7 @@
     "class": "Monk",
     "ascendancy": "Martial Artist",
     "name": "Hollow Form Shield Wall Martial Artist",
-    "summary": "Mace-and-shield Martial Artist that channels Hollow Form with Sunder and Shield Wall socketed, so images raise walls and slam them apart, with Volcanic Fissure adding slow, maim and bleed. Built for HCSSF: block, deflection, evasion/ES, Magma Barrier, shield armour and Chaos Inoculation make it the tankiest Monk option.",
+    "summary": "Mace-and-shield Martial Artist that channels Hollow Form with Sunder and Shield Wall socketed, so images raise walls and slam them apart, with Volcanic Fissure adding slow, maim and bleed. Updated for 1.0: fill Power Charges with Devour and Volcanic Fissure before you channel, and block, deflection, evasion/ES, Magma Barrier, shield armour and Chaos Inoculation still make it the tankiest Monk for HCSSF.",
     "style": [
       "melee"
     ],
@@ -14301,21 +14301,23 @@
     ],
     "ascendancy_passives": [
       "Hollow Focus Technique",
-      "Way of the Stonefist",
       "Hollow Form Technique",
-      "Runic Meridians"
+      "Runic Meridians",
+      "Martial Adept"
     ],
     "key_uniques": [
-      "Lochtonial Caress"
+      "Sadist's Mercy"
     ],
-    "gear": "One-handed mace (Sadist's Mercy in the endgame variant) plus a high-armour/block shield; Lochtonial Caress gloves supply Power Charges, Amor Mandragora/Wanderlust are common later picks. Evasion/ES armour and runes in the Runic Meridians sockets for resists and attributes; attack speed is the best damage stat because images place and break walls faster.",
+    "gear": "One-handed mace and a high-armour shield: Shield Wall's hit scales off the shield's own armour, so raw armour on the shield is the damage stat, then attack speed on the mace. Sadist's Mercy is the core endgame mace (its Gruelling Madness slows enemies alongside Maim and Tectonic Ground). 1.0 drops Way of the Stonefist for Martial Adept, so Fists of Stone and Lochtonial Caress are no longer needed. Evasion/ES armour, and runes in the Runic Meridians sockets for resists and attributes (Legacy runes can't be tattooed in 1.0).",
     "strengths": [
       "Extremely cheap and HCSSF-friendly",
       "Very tanky: block, deflection, ES, armour on shield, Magma Barrier, CI",
+      "1.0 made Sunder, Shield Wall and Volcanic Fissure attack faster, and Magma Barrier fully imbues in 4 seconds instead of 8",
       "High stun buildup",
       "Effectively one button once set up"
     ],
     "weaknesses": [
+      "Hollow Form can't gain Power Charges while you channel it (1.0), so refill them first with Devour on corpses or Volcanic Fissure",
       "Weak and button-heavy early on the quarterstaff kit until the Act 4 swap",
       "Attribute balancing is awkward",
       "Melee range",
@@ -14323,13 +14325,26 @@
     ],
     "league_start": true,
     "sources": [
+      "https://mobalytics.gg/poe-2/builds/everseen-hollow-form-shield-wall-martial-artist",
+      "https://www.youtube.com/watch?v=u8aMrSrPjik",
+      "https://poe2db.tw/us/Version_1.0.0",
       "https://mobalytics.gg/poe-2/profile/everseen/builds/everseen-s-hollow-form-shield-wall-martial-artist-for-hcssf",
       "https://mobalytics.gg/poe-2/builds/ulf-s-shield-wall-hollow-form-monk",
-      "https://poe.ninja/poe2/builds/hc-forbidden-rites",
       "https://maxroll.gg/poe2/build-guides/whirling-assault-martial-artist-build-guide",
       "https://conquestcapped.com/guides/path-of-exile-2/monk-leveling/"
     ],
+    "videos": [
+      "https://www.youtube.com/watch?v=u8aMrSrPjik",
+      "https://www.youtube.com/watch?v=n5n710kugXA"
+    ],
     "versions": [
+      {
+        "game_version": "1.0",
+        "date": "2026-12-09",
+        "note": "Everseen's 1.0 update video 'Hollow Form is NOT DEAD!' and the guide retitled '[1.0] Hollow Form Shield Wall Martial Artist (Hardcore Viable)' (Mobalytics): Martial Adept replaces Way of the Stonefist, Power Charges are built before channelling, Sadist's Mercy is core, and the build runs without Fists of Stone or Lochtonial Caress",
+        "url": "https://www.youtube.com/watch?v=u8aMrSrPjik",
+        "inferred": false
+      },
       {
         "game_version": "0.5.5",
         "date": "2026-09-16",
