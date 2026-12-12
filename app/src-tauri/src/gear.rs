@@ -267,6 +267,7 @@ fn plan(
         .take_while(|&i| setups[i].0 && (end_weapon.is_none() || setups[i].1 == end_weapon))
         .last();
     let last = stages.last().cloned().unwrap_or(Value::Null);
+    let defence = defence(archetype, &prev, data);
     let key_uniques: Vec<Value> = archetype
         .map(|a| {
             a.key_uniques
@@ -284,6 +285,7 @@ fn plan(
         "build": name,
         "art_base": format!("{REPOE_BASE}/"),
         "current": current,
+        "defence": defence,
         "stages": stages,
         "final": {
             "from": final_from,
@@ -297,9 +299,106 @@ fn plan(
     })
 }
 
+/// The defence layers gear scales: (name, word in guides and gear goals,
+/// the attribute its bases need).
+const LAYERS: [(&str, &str, &str); 3] =
+    [("Armour", "armour", "str"), ("Evasion", "evasion", "dex"), ("Energy shield", "energy shield", "int")];
+
+/// Layers named in a defence or stat line ("armour", "+80 to Evasion
+/// Rating", "max ES"); armour break is offence, not a layer.
+fn layers_in(text: &str) -> [bool; 3] {
+    let t = text.to_lowercase().replace('_', " ");
+    let es = t.contains("energy shield") || t.split(|c: char| !c.is_alphanumeric()).any(|w| w == "es");
+    [t.contains("armour") && !t.contains("break"), t.contains("evasion"), es]
+}
+
+/// What the build scales to survive: armour, evasion and/or energy shield
+/// (from the guide's defences, else from the endgame gear), its health
+/// pool, and the armour bases that give it.
+fn defence(archetype: Option<&Archetype>, end: &[Slot], data: Option<&GameData>) -> Value {
+    let any = |v: &[[bool; 3]]| -> [bool; 3] { [0, 1, 2].map(|i| v.iter().any(|x| x[i])) };
+    let guide_text: Vec<&str> = archetype.map(|a| a.defences.iter().map(String::as_str).collect()).unwrap_or_default();
+    let from_guide = any(&guide_text.iter().map(|d| layers_in(d)).collect::<Vec<_>>());
+    // Gear: armour slots' base types (str/dex/int bases) and goal stats.
+    let armour_slots = ["Helmet", "Body Armour", "Gloves", "Boots", "Weapon 2"];
+    let from_gear = any(
+        &end.iter()
+            .filter(|s| armour_slots.contains(&s.slot.as_str()))
+            .flat_map(|s| {
+                let base = s.base.as_deref().and_then(|b| data.and_then(|d| base_named(d, b)));
+                let by_base = base
+                    .and_then(|b| b.tags.iter().find(|t| t.ends_with("_armour") || t.ends_with("_shield")))
+                    .map(|t| LAYERS.map(|(_, _, attr)| t.split('_').any(|p| p == attr)));
+                s.stats.iter().map(|x| layers_in(x)).chain(by_base)
+            })
+            .collect::<Vec<_>>(),
+    );
+    let (found, from) = if from_guide.iter().any(|x| *x) { (from_guide, "guide") } else { (from_gear, "gear") };
+    let layers: Vec<&str> = (0..3).filter(|&i| found[i]).map(|i| LAYERS[i].0).collect();
+    if layers.is_empty() {
+        return Value::Null;
+    }
+    let ci = archetype.is_some_and(|a| {
+        a.keystones.iter().chain(&a.defences).any(|k| k.to_lowercase().contains("chaos inoculation"))
+    });
+    let pool = if ci {
+        "Energy shield pool (Chaos Inoculation: life stays at 1)"
+    } else if found[2] {
+        "Life and energy shield pool"
+    } else {
+        "Life pool"
+    };
+    let attrs: Vec<&str> = (0..3)
+        .filter(|&i| found[i])
+        .map(|i| ["Strength", "Dexterity", "Intelligence"][i])
+        .collect();
+    let bases = match layers.len() {
+        1 | 2 => format!("{} bases ({})", layers.join("/"), attrs.join("/")),
+        _ => "mixed armour bases".into(),
+    };
+    // The guide's other layers (block, deflection, leech …), as written.
+    let extra: Vec<&str> = guide_text
+        .iter()
+        .copied()
+        .filter(|d| {
+            let l = d.to_lowercase().replace('_', " ");
+            layers_in(&l) == [false; 3] && l != "life" && !l.contains("chaos inoculation")
+        })
+        .take(4)
+        .collect();
+    json!({"layers": layers, "pool": pool, "bases": bases, "extra": extra, "from": from})
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn states_what_the_build_scales() {
+        let a = |defences: &[&str], keystones: &[&str]| Archetype {
+            defences: defences.iter().map(|s| s.to_string()).collect(),
+            keystones: keystones.iter().map(|s| s.to_string()).collect(),
+            ..Default::default()
+        };
+        let d = defence(Some(&a(&["life", "armour", "less damage taken (Lead the Crusade)"], &[])), &[], None);
+        assert_eq!(d["layers"], json!(["Armour"]));
+        assert_eq!(d["pool"], "Life pool");
+        assert_eq!(d["bases"], "Armour bases (Strength)");
+        assert_eq!(d["extra"], json!(["less damage taken (Lead the Crusade)"]));
+
+        let d = defence(Some(&a(&["evasion", "energy shield", "block"], &["Chaos Inoculation"])), &[], None);
+        assert_eq!(d["layers"], json!(["Evasion", "Energy shield"]));
+        assert_eq!(d["bases"], "Evasion/Energy shield bases (Dexterity/Intelligence)");
+        assert!(d["pool"].as_str().unwrap().contains("Chaos Inoculation"));
+
+        // No guide: read the endgame gear goals; armour break isn't a layer.
+        let body = read_slot("Body Armour", "Rarity: RARE\nBody Armour goal\nBody Armour\nImplicits: 0\n% energy shield\nlife");
+        let gloves = read_slot("Gloves", "Rarity: RARE\nGloves goal\nGloves\nImplicits: 0\narmour break");
+        let d = defence(None, &[body, gloves], None);
+        assert_eq!(d["layers"], json!(["Energy shield"]));
+        assert_eq!(d["from"], "gear");
+        assert_eq!(defence(None, &[], None), Value::Null);
+    }
 
     #[test]
     fn reads_goals_uniques_and_real_items() {

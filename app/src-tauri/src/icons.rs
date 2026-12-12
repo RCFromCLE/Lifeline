@@ -73,7 +73,7 @@ pub fn icons(state: &AppState) -> Value {
             let map = if g.kind == "support" { &mut supports } else { &mut skills };
             let rank = g.crafting_level.min(1);
             let key = g.name.trim().to_lowercase();
-            if map.get(&key).is_none_or(|(r, _)| rank > *r) {
+            if map.get(&key).map_or(true, |(r, _)| rank > *r) {
                 map.insert(key, (rank, entry));
             }
         }

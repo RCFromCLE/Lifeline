@@ -24,6 +24,14 @@ pub struct Character {
     /// Other characters' allocations, kept while you switch between them.
     #[serde(skip)]
     pub others: std::collections::HashMap<String, std::collections::HashSet<String>>,
+    /// Other players: names the log has seen join or leave your area. Party
+    /// members' level-ups are logged just like yours; theirs are ignored.
+    #[serde(skip)]
+    pub strangers: std::collections::HashSet<String>,
+    /// The character before the last switch (name, class, level), to go back
+    /// to if the "new" one turns out to be a party member.
+    #[serde(skip)]
+    pub previous: Option<(String, String, u32)>,
 }
 
 /// One line of the playthrough log (shown on the dashboard).

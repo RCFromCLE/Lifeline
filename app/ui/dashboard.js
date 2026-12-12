@@ -136,6 +136,13 @@ function itemArt(icon, cls = "") {
     : "";
 }
 const setupText = f => [f.weapon, f.offhand].filter(Boolean).join(" + ");
+/** "Scales Armour · Life · wear Armour bases (Strength) · also block". */
+function defenceHtml(d) {
+  if (!d?.layers?.length) return "";
+  return `<div class="g-def"><span class="g-k">Scales</span><b>${d.layers.map(esc).join(" + ")}</b>
+    <span>${esc(d.pool)}</span><span>Wear ${esc(d.bases)}</span>
+    ${d.extra?.length ? `<span class="g-dx">Also ${d.extra.map(esc).join(", ")}</span>` : ""}</div>`;
+}
 
 function renderGear() {
   const g = GEAR;
@@ -161,8 +168,9 @@ function renderGear() {
   else if (cur < f.from) line = `Switch to the final setup in <b>${esc(f.stage)}</b>, around level <b>${f.level}</b>: ${esc(setup)}. Until then, wear the leveling gear below.`;
   else line = `You're on the final setup (${esc(setup)}) since ${esc(f.stage)}. Upgrade toward the endgame gear.`;
   const uniques = (f.key_uniques || []).map(u => `<span class="g-uq">${itemArt(u.icon)}${esc(u.name)}</span>`).join("");
-  $("g-final").innerHTML = line || uniques
-    ? `${line ? `<div>${line}</div>` : ""}${uniques ? `<div class="g-uqs"><span class="g-k">Key uniques</span>${uniques}</div>` : ""}`
+  const def = defenceHtml(g.defence);
+  $("g-final").innerHTML = line || uniques || def
+    ? `${line ? `<div>${line}</div>` : ""}${def}${uniques ? `<div class="g-uqs"><span class="g-k">Key uniques</span>${uniques}</div>` : ""}`
     : "";
   $("g-final").classList.toggle("soon", f.from != null && cur < f.from);
 

@@ -301,6 +301,10 @@ button.danger { border-color: var(--red) !important; color: #ffb3a8 !important; 
 /* current build + alignment */
 .following { background: none; border: none; padding: 2px 0; color: var(--gold-2); font-size: 14.5px; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
 .following:hover { color: var(--gold-3); box-shadow: none; }
+.cur-def { margin-top: 4px; font-size: 15px; color: var(--muted); }
+.cur-def:empty { display: none; }
+.cur-def b { color: var(--gold-3); }
+.cur-def .cd-k { text-transform: uppercase; letter-spacing: 1px; font-size: 12px; }
 .cur-stages { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
 .cstage { border: 1px solid #4a3826; border-radius: 4px; padding: 2px 10px; font-size: 14.5px; color: var(--muted); }
 .cstage small { color: #7d6c55; }

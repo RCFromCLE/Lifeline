@@ -512,6 +512,7 @@ function renderCurrent(v) {
   $("cur-card").innerHTML = `<div class="d-head">${portrait(cls, asc, 104)}<div class="grow">
       <div class="state">${esc(v.source)}</div><h1>${esc(v.name)}</h1>
       <div class="sub2">${esc(cls)}${asc ? " · " + esc(asc) : ""} · ${chosen.length} stages</div>
+      <div class="cur-def" id="cur-def"></div>
       <div class="cur-stages">${chosen.map(s => `<button class="cstage" data-stage="${esc(s.stage)}" title="Show this stage on the tree">${esc(s.stage)} <small>${s.level_to >= 100 ? `levels ${s.level_from}+` : `levels ${s.level_from}–${s.level_to}`}</small></button>`).join("")}</div></div></div>
     <div class="d-actions">
       <button class="primary" id="cur-write" title="Write this build's stages into the game's Build Planner">Send to game planner</button>
@@ -527,6 +528,12 @@ function renderCurrent(v) {
     } catch (e) { toast(`Couldn't save to the Build Planner: ${e}`, "err"); }
   });
   $("cur-change").addEventListener("click", () => showSub("showcase"));
+  // What the build scales to survive (armour, evasion or energy shield).
+  invoke("gear_plan").then(g => {
+    const d = g?.defence, el = $("cur-def");
+    if (!el || !d?.layers?.length || CURRENT !== v) return;
+    el.innerHTML = `<span class="cd-k">Scales</span> <b>${d.layers.map(esc).join(" + ")}</b> · ${esc(d.pool)} · wear ${esc(d.bases)}`;
+  }).catch(() => {});
   // Stage chips show that stage on the tree.
   $("cur-card").querySelectorAll(".cstage").forEach(c => c.addEventListener("click", () => {
     refreshTree(c.dataset.stage);

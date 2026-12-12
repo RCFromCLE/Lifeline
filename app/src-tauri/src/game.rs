@@ -24,13 +24,16 @@ fn is_side_area(area_id: &str) -> bool {
 /// to the playthrough log (kind, text), if any.
 fn apply(c: &mut Character, e: &LogEvent) -> (bool, Option<(&'static str, String)>) {
     match &e.kind {
+        // A party member levelled up: the log words it the same as yours.
+        EventKind::LevelUp { character, .. } if c.strangers.contains(character) => (false, None),
         EventKind::LevelUp { character, class, level } => {
             if c.name.as_deref() != Some(character.as_str()) {
                 // Switching characters: keep each one's allocated passives.
                 let mut others = std::mem::take(&mut c.others);
-                if let Some(old) = c.name.take() {
-                    others.insert(old, std::mem::take(&mut c.allocated));
-                }
+                let previous = c.name.take().map(|old| {
+                    others.insert(old.clone(), std::mem::take(&mut c.allocated));
+                    (old, std::mem::take(&mut c.class), c.level)
+                });
                 let allocated = others.remove(character).unwrap_or_default();
                 *c = Character {
                     zone: c.zone.clone(),
@@ -39,6 +42,8 @@ fn apply(c: &mut Character, e: &LogEvent) -> (bool, Option<(&'static str, String
                     act: c.act,
                     allocated,
                     others,
+                    strangers: std::mem::take(&mut c.strangers),
+                    previous,
                     ..Character::default()
                 };
                 c.name = Some(character.clone());
@@ -79,6 +84,36 @@ fn apply(c: &mut Character, e: &LogEvent) -> (bool, Option<(&'static str, String
             let kind = if *weapon_set { "weapon set " } else { "" };
             (false, Some(("reward", format!("Quest reward: {count} {kind}passive points"))))
         }
+        // Someone else in your area: never you. If the log had already taken
+        // them for you (their level-up came before they joined), go back.
+        EventKind::PlayerJoinedArea { character } | EventKind::PlayerLeftArea { character } => {
+            c.strangers.insert(character.clone());
+            if c.name.as_deref() != Some(character.as_str()) {
+                return (false, None);
+            }
+            // Passives taken since the mistaken switch were yours.
+            let mine = std::mem::take(&mut c.allocated);
+            c.others.remove(character);
+            match c.previous.take() {
+                Some((name, class, level)) => {
+                    let mut allocated = c.others.remove(&name).unwrap_or_default();
+                    allocated.extend(mine);
+                    c.name = Some(name);
+                    c.class = class;
+                    c.level = level;
+                    c.allocated = allocated;
+                }
+                None => {
+                    c.name = None;
+                    c.class.clear();
+                    c.level = 0;
+                    c.allocated = mine;
+                }
+            }
+            (true, None)
+        }
+        // Rewards are logged for party members too: only yours count.
+        EventKind::PermanentBonus { character, .. } if c.name.as_deref().is_some_and(|n| n != character) => (false, None),
         EventKind::PermanentBonus { bonus, lost, .. } => {
             let what = if *lost { "removed" } else { "gained" };
             (false, Some(("reward", format!("Permanent buff {what}: {}", plain_text(bonus)))))
@@ -197,6 +232,58 @@ mod tests {
         assert!(c.allocated.is_empty());
         apply(&mut c, &level("Main", 21));
         assert!(c.allocated.contains("evasion11"), "back on the main, its passives are restored");
+    }
+
+    #[test]
+    fn party_members_are_never_you() {
+        // The order a real party log gave: the friend's level-up came before
+        // their "joined" line.
+        let mut c = Character::default();
+        let level = |name: &str, class: &str, level: u32| ev(EventKind::LevelUp { character: name.into(), class: class.into(), level });
+        apply(&mut c, &level("FeaturingSwords", "Duelist", 10));
+        apply(&mut c, &ev(EventKind::PassiveAllocated { id: "melee1".into(), name: "Melee".into() }));
+        apply(&mut c, &level("YooReal", "Monk", 3));
+        assert_eq!(c.name.as_deref(), Some("YooReal"), "can't tell yet");
+        apply(&mut c, &ev(EventKind::PassiveAllocated { id: "life1".into(), name: "Life".into() }));
+        apply(&mut c, &ev(EventKind::PlayerJoinedArea { character: "YooReal".into() }));
+        assert_eq!(c.name.as_deref(), Some("FeaturingSwords"), "back to you once they join");
+        assert_eq!((c.class.as_str(), c.level), ("Duelist", 10));
+        assert!(c.allocated.contains("melee1") && c.allocated.contains("life1"), "your passives, including the one taken meanwhile");
+
+        // Known now: their next level-up, deaths and rewards don't touch you.
+        apply(&mut c, &level("YooReal", "Monk", 4));
+        assert_eq!(c.name.as_deref(), Some("FeaturingSwords"));
+        let bonus = EventKind::PermanentBonus { character: "YooReal".into(), bonus: "+10% to Cold Resistance".into(), lost: false };
+        assert_eq!(apply(&mut c, &ev(bonus)).1, None, "their rewards aren't yours");
+        let bonus = EventKind::PermanentBonus { character: "FeaturingSwords".into(), bonus: "+10% to Cold Resistance".into(), lost: false };
+        assert!(apply(&mut c, &ev(bonus)).1.is_some());
+
+        // A friend already seen joining never takes over, even as the first name.
+        let mut c = Character::default();
+        apply(&mut c, &ev(EventKind::PlayerLeftArea { character: "BooKahki".into() }));
+        apply(&mut c, &level("BooKahki", "Ranger", 3));
+        assert_eq!(c.name, None);
+        // A real switch to your alt still works.
+        apply(&mut c, &level("Main", "Duelist", 20));
+        apply(&mut c, &level("Alt", "Witch", 2));
+        assert_eq!(c.name.as_deref(), Some("Alt"));
+    }
+
+    /// Replays a real log: `LIFELINE_CLIENT_LOG=<Client.txt> cargo test -p
+    /// lifeline-app replays -- --ignored --nocapture` prints who it ends on.
+    #[test]
+    #[ignore]
+    fn replays_a_real_log() {
+        let path = std::env::var("LIFELINE_CLIENT_LOG").expect("LIFELINE_CLIENT_LOG");
+        let bytes = std::fs::read(path).unwrap();
+        let mut c = Character::default();
+        for line in String::from_utf8_lossy(&bytes).lines() {
+            if let Some(e) = client_log::parse_line(line) {
+                apply(&mut c, &e);
+            }
+        }
+        println!("ends on {:?} ({} level {}), {} other players known", c.name, c.class, c.level, c.strangers.len());
+        assert!(c.name.as_ref().map_or(true, |n| !c.strangers.contains(n)));
     }
 
     #[test]

@@ -173,3 +173,6 @@ body.dash::after { display: none; }
 .g-sts { display: flex; flex-wrap: wrap; gap: 0.2rem 0.3rem; margin-top: 0.15rem; }
 .g-st { font-size: 0.82rem; padding: 0 0.4rem; border-radius: 999px; background: rgba(134, 160, 220, 0.1); border: 1px solid rgba(134, 160, 220, 0.25); color: #c9d6f2; }
 .g-more { font-size: 0.8rem; color: var(--muted); }
+.g-def { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.9rem; margin-top: 0.35rem; }
+.g-def b { color: var(--gold-3); font-size: 1.05rem; }
+.g-def .g-dx { color: var(--muted); font-size: 0.9rem; }
