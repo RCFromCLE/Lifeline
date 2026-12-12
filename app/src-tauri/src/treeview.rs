@@ -74,9 +74,10 @@ pub fn plan(state: &AppState, stage: Option<&str>) -> Result<Value, String> {
     // Load (maybe download) data before taking the build lock.
     let tree = crate::builds::load_tree(state)?;
     let data = crate::gamedata::load(state).ok();
+    // The character before the build: never wait on one lock while holding another.
+    let c = state.character.lock().unwrap().clone();
     let guard = state.imported.lock().unwrap();
     let imported = guard.as_ref().ok_or("No build is being followed yet.")?;
-    let c = state.character.lock().unwrap().clone();
     let mut chosen: Vec<_> = imported.stages.iter().filter(|s| s.chosen).collect();
     chosen.sort_by_key(|s| s.stage_key);
     let here = crate::ai::current_stage(c.act, c.area_level);

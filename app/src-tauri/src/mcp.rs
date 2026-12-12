@@ -120,11 +120,11 @@ fn call(app: &AppHandle, scope: u64, name: &str, args: &Value) -> Result<Value, 
         }
         n if n == tools::BUILD_PLAN => {
             let data = crate::gamedata::load(&state).ok();
+            let c = state.character.lock().unwrap().clone();
             let imported = state.imported.lock().unwrap();
             let Some(i) = imported.as_ref() else {
                 return Ok(json!("The player isn't following a build yet."));
             };
-            let c = state.character.lock().unwrap().clone();
             let stage = crate::ai::current_stage(c.act, c.area_level);
             let skills: Vec<Value> = lifeline_model::usable_skills(&i.build, stage, data.as_deref())
                 .iter()

@@ -42,14 +42,15 @@ struct Snapshot {
 
 #[tauri::command]
 fn snapshot(state: tauri::State<'_, AppState>) -> Snapshot {
-    Snapshot {
-        character: state.character.lock().unwrap().clone(),
-        feed: state.feed.lock().unwrap().clone(),
-        settings: state.settings.lock().unwrap().clone(),
-        imported: state.imported.lock().unwrap().as_ref().map(|i| builds::view(i, None)),
-        planner_files: builds::planner_files(),
-        problems: state.startup_problems.lock().unwrap().clone(),
-    }
+    // One lock at a time: guards made inside a struct literal live until it's
+    // built, and holding several here (on the main thread) while a worker
+    // holds the build and waits for the character froze every window.
+    let character = state.character.lock().unwrap().clone();
+    let feed = state.feed.lock().unwrap().clone();
+    let settings = state.settings.lock().unwrap().clone();
+    let imported = state.imported.lock().unwrap().as_ref().map(|i| builds::view(i, None));
+    let problems = state.startup_problems.lock().unwrap().clone();
+    Snapshot { character, feed, settings, imported, planner_files: builds::planner_files(), problems }
 }
 
 #[tauri::command]

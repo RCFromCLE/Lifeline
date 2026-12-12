@@ -27,14 +27,16 @@ pub fn alignment(state: &AppState) -> Value {
     let data = crate::gamedata::load(state).ok();
     // Before the build lock: finding the catalog entry takes it too.
     let options = crate::wizard::followed_archetype(state).map(|a| a.leveling_options).unwrap_or_default();
+    // The character and tree before the build: never wait on one lock while holding another.
+    let c = state.character.lock().unwrap().clone();
+    let tree_now = state.tree.lock().unwrap().clone();
     let guard = state.imported.lock().unwrap();
     let Some(imported) = guard.as_ref() else {
         return json!({"build": null, "note": "No build is being followed yet. Pick one in Builds."});
     };
-    let Some(tree) = state.tree.lock().unwrap().clone() else {
+    let Some(tree) = tree_now else {
         return json!({"build": imported.name, "note": "Passive tree data isn't loaded yet."});
     };
-    let c = state.character.lock().unwrap().clone();
     let stage = crate::ai::current_stage(c.act, c.area_level);
     let chosen: Vec<_> = imported.stages.iter().filter(|s| s.chosen).collect();
     let current = chosen
