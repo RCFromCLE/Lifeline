@@ -88,11 +88,23 @@ pub fn plan(state: &AppState, stage: Option<&str>) -> Result<Value, String> {
         .or(chosen.first())
         .copied()
         .ok_or("This build has no stages.")?;
+    let main = |n: &u32| tree.node(*n).is_some_and(|x| x.ascendancy_id.is_none() && x.class_start_index.is_none());
+    let allocated: HashSet<u32> = c.allocated.iter().filter_map(|id| tree.node_by_id(id)).collect();
+    // Where you are, unless every passive planned for it is taken already
+    // (Act 1 done at level 14): then the next stage with some left.
+    let left = |s: &lifeline_model::SpecStage| imported.build.specs[s.spec_index].nodes.iter().any(|n| main(n) && !allocated.contains(n));
+    let mut ahead = false;
+    let current = match chosen.iter().find(|s| s.stage_key > current.stage_key && left(s)) {
+        Some(next) if stage.is_none() && !left(current) => {
+            ahead = true;
+            *next
+        }
+        _ => current,
+    };
     let spec = &imported.build.specs[current.spec_index];
     let asc = spec.ascendancy_internal_id.as_deref();
     let class = imported.build.class_name.as_deref();
 
-    let main = |n: &u32| tree.node(*n).is_some_and(|x| x.ascendancy_id.is_none() && x.class_start_index.is_none());
     let planned: HashSet<u32> = spec.nodes.iter().copied().filter(main).collect();
     // Planned in the stage before this one (drawn as "already done by now").
     let earlier: HashSet<u32> = chosen
@@ -101,7 +113,6 @@ pub fn plan(state: &AppState, stage: Option<&str>) -> Result<Value, String> {
         .max_by_key(|s| s.stage_key)
         .map(|s| imported.build.specs[s.spec_index].nodes.iter().copied().filter(main).collect())
         .unwrap_or_default();
-    let allocated: HashSet<u32> = c.allocated.iter().filter_map(|id| tree.node_by_id(id)).collect();
 
     let start = class.and_then(|cl| tree.class_start(cl));
     let order = attributes::allocation_order(&tree, start, &planned);
@@ -145,6 +156,8 @@ pub fn plan(state: &AppState, stage: Option<&str>) -> Result<Value, String> {
     Ok(json!({
         "build": imported.name,
         "stage": current.stage,
+        // The stage you're in is done: this is the next one's plan.
+        "ahead": ahead,
         "stages": chosen.iter().map(|s| s.stage.clone()).collect::<Vec<_>>(),
         "start": start,
         "planned": planned,

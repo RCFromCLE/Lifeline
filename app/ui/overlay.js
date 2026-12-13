@@ -64,15 +64,17 @@ async function refresh() {
   const next = p.missing[0];
   renderThen(p.missing);
   if (!next) {
-    showPassive(a.stage, "✓ All passives taken");
+    showPassive("Whole plan", "✓ All passives taken");
     el("pill").classList.add("complete");
     return;
   }
   // "Attribute → Strength": the stat to pick on a +5 attribute node.
   const attr = next.name.match(/^Attribute → (\w+)$/);
   const kind = next.kind || (next.notable ? "notable" : "minor");
-  if (attr) showPassive("Next passive", `Attribute: <span class="${ATTR[attr[1]] || ""}">${escapeHtml(attr[1])}</span>`, "", "minor", ATTR[attr[1]] || "");
-  else showPassive("Next passive", escapeHtml(next.name), kind === "minor" ? "" : "notable", kind, "", next);
+  // Done early with this stage: the next one's passives, labelled with it.
+  const label = next.stage ? `Next · ${next.stage}` : "Next passive";
+  if (attr) showPassive(label, `Attribute: <span class="${ATTR[attr[1]] || ""}">${escapeHtml(attr[1])}</span>`, "", "minor", ATTR[attr[1]] || "");
+  else showPassive(label, escapeHtml(next.name), kind === "minor" ? "" : "notable", kind, "", next);
 }
 
 // Click the passive: the next 5 after it, and the notable the path heads for
@@ -91,8 +93,13 @@ function renderThen(missing) {
   el("then").classList.toggle("hidden", !showThen || !missing.length);
   if (!showThen) return;
   const next = missing.slice(1, 1 + THEN_SHOWN);
-  let html = next.map((m, i) => `<li><span class="n">${i + 2}</span>${passiveHtml(m)}</li>`).join("")
-    || `<li class="toward">Nothing after this one for the stage.</li>`;
+  let html = next.map((m, i) => {
+    // Where the path moves on to a later stage, say so once.
+    const prev = missing[i];
+    const into = m.stage && m.stage !== prev?.stage ? `<li class="toward">then ${escapeHtml(m.stage)}</li>` : "";
+    return `${into}<li><span class="n">${i + 2}</span>${passiveHtml(m)}</li>`;
+  }).join("")
+    || `<li class="toward">Nothing after this one: that's the whole plan.</li>`;
   if (next.length && !missing.slice(0, 1 + THEN_SHOWN).some(isBig)) {
     // On the same tree: the ascendancy's notables come after every main passive.
     const last = next[next.length - 1];

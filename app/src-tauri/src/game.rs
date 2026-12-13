@@ -22,7 +22,7 @@ fn is_side_area(area_id: &str) -> bool {
 
 /// Applies one event: whether the character changed, and the line it adds
 /// to the playthrough log (kind, text), if any.
-fn apply(c: &mut Character, e: &LogEvent) -> (bool, Option<(&'static str, String)>) {
+pub(crate) fn apply(c: &mut Character, e: &LogEvent) -> (bool, Option<(&'static str, String)>) {
     match &e.kind {
         // A party member levelled up: the log words it the same as yours.
         EventKind::LevelUp { character, .. } if c.strangers.contains(character) => (false, None),

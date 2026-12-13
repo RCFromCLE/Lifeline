@@ -7,6 +7,11 @@ use std::collections::HashSet;
 
 use serde_json::{json, Value};
 
+use lifeline_data::game::GameData;
+use lifeline_data::PassiveTree;
+use lifeline_model::SpecStage;
+use lifeline_pob::PobBuild;
+
 use crate::state::AppState;
 
 /// Whether a passive (its game id, as the log names it) is in the followed
@@ -20,6 +25,95 @@ pub fn on_plan(state: &AppState, id: &str) -> bool {
             .iter()
             .any(|&n| tree.node_for(n, s.ascendancy_internal_id.as_deref()).is_some_and(|x| x.id == id))
     })
+}
+
+/// A planned passive not taken yet.
+struct Missing {
+    node: u32,
+    /// "keystone", "notable" (a major passive), or "minor".
+    kind: &'static str,
+    name: String,
+    ascendancy: bool,
+    icon: String,
+    /// The later stage it's planned for; `None` for the current stage.
+    stage: Option<String>,
+}
+
+/// The passives still to take: the current stage's, in the order they're
+/// taken (outward from the class start, then the ascendancy's) with the stat
+/// to pick on each "+5 to any Attribute" node, then each later stage's after
+/// them. Done early with a stage (Act 1 at level 14), the next passive is the
+/// next stage's.
+fn passives_left(
+    tree: &PassiveTree,
+    build: &PobBuild,
+    chosen: &[&SpecStage],
+    current: &SpecStage,
+    allocated: &HashSet<String>,
+    data: Option<&GameData>,
+) -> Vec<Missing> {
+    let class = build.class_name.as_deref();
+    let start = class.and_then(|cl| tree.class_start(cl));
+    let still_to_take = |stage: &SpecStage| -> Vec<Missing> {
+        let spec = &build.specs[stage.spec_index];
+        let asc = spec.ascendancy_internal_id.as_deref();
+        let planned: Vec<(u32, String)> = spec
+            .nodes
+            .iter()
+            .filter(|&&n| tree.is_plannable(n))
+            .filter_map(|&n| tree.node_for(n, asc).map(|x| (n, x.id.clone())))
+            .collect();
+        let main_planned: HashSet<u32> = planned
+            .iter()
+            .map(|(n, _)| *n)
+            .filter(|n| tree.node(*n).is_some_and(|x| x.ascendancy_id.is_none()))
+            .collect();
+        let order = lifeline_model::attributes::allocation_order(tree, start, &main_planned);
+        let needs = lifeline_model::attributes::stage_needs(tree, build, stage.stage_key, data);
+        let picks = lifeline_model::attributes::plan(tree, &order, &needs).choices;
+        let id_of = |n: u32| planned.iter().find(|(m, _)| *m == n).map(|(_, id)| id.clone()).unwrap_or_default();
+        order
+            .iter()
+            .chain(planned.iter().map(|(n, _)| n).filter(|n| !main_planned.contains(n)))
+            .copied()
+            .filter(|n| !allocated.contains(&id_of(*n)))
+            .map(|n| {
+                let kind = match tree.node(n) {
+                    Some(x) if x.is_keystone => "keystone",
+                    Some(x) if x.is_notable => "notable",
+                    _ => "minor",
+                };
+                let name = match picks.get(&n) {
+                    Some(lifeline_model::attributes::Attr::Str) => "Attribute → Strength".to_owned(),
+                    Some(lifeline_model::attributes::Attr::Dex) => "Attribute → Dexterity".to_owned(),
+                    Some(lifeline_model::attributes::Attr::Int) => "Attribute → Intelligence".to_owned(),
+                    None => tree.node_as(n, class, asc).map(|x| x.name.clone()).unwrap_or_default(),
+                };
+                Missing {
+                    node: n,
+                    kind,
+                    name,
+                    ascendancy: tree.node(n).is_some_and(|x| x.ascendancy_id.is_some()),
+                    icon: tree.node_as(n, class, asc).map(|x| x.icon.clone()).unwrap_or_default(),
+                    stage: None,
+                }
+            })
+            .filter(|m| !m.name.is_empty())
+            .collect()
+    };
+    let mut missing = still_to_take(current);
+    let mut later: Vec<_> = chosen.iter().filter(|s| s.stage_key > current.stage_key).collect();
+    later.sort_by_key(|s| s.stage_key);
+    for stage in later {
+        let mut seen: HashSet<u32> = missing.iter().map(|m| m.node).collect();
+        for mut m in still_to_take(stage) {
+            if seen.insert(m.node) {
+                m.stage = Some(stage.stage.clone());
+                missing.push(m);
+            }
+        }
+    }
+    missing
 }
 
 pub fn alignment(state: &AppState) -> Value {
@@ -69,42 +163,7 @@ pub fn alignment(state: &AppState) -> Value {
         .flat_map(|s| s.nodes.iter().filter_map(|&n| tree.node_for(n, s.ascendancy_internal_id.as_deref()).map(|x| x.id.clone())))
         .collect();
     let done = planned.iter().filter(|(_, id)| c.allocated.contains(id)).count();
-    // In the order they're taken (outward from the class start), with the
-    // stat to pick on each "+5 to any Attribute" node.
-    let main_planned: HashSet<u32> = planned
-        .iter()
-        .map(|(n, _)| *n)
-        .filter(|n| tree.node(*n).is_some_and(|x| x.ascendancy_id.is_none()))
-        .collect();
-    let start = class.and_then(|cl| tree.class_start(cl));
-    let order = lifeline_model::attributes::allocation_order(&tree, start, &main_planned);
-    let needs = lifeline_model::attributes::stage_needs(&tree, &imported.build, current.stage_key, data.as_deref());
-    let picks = lifeline_model::attributes::plan(&tree, &order, &needs).choices;
-    let id_of = |n: u32| planned.iter().find(|(m, _)| *m == n).map(|(_, id)| id.clone()).unwrap_or_default();
-    // Each with its kind: "keystone", "notable" (a major passive), or "minor".
-    let missing: Vec<(&str, String, bool, String)> = order
-        .iter()
-        .chain(planned.iter().map(|(n, _)| n).filter(|n| !main_planned.contains(n)))
-        .copied()
-        .filter(|n| !c.allocated.contains(&id_of(*n)))
-        .map(|n| {
-            let kind = match tree.node(n) {
-                Some(x) if x.is_keystone => "keystone",
-                Some(x) if x.is_notable => "notable",
-                _ => "minor",
-            };
-            let name = match picks.get(&n) {
-                Some(lifeline_model::attributes::Attr::Str) => "Attribute → Strength".to_owned(),
-                Some(lifeline_model::attributes::Attr::Dex) => "Attribute → Dexterity".to_owned(),
-                Some(lifeline_model::attributes::Attr::Int) => "Attribute → Intelligence".to_owned(),
-                None => name_of(n),
-            };
-            let ascendancy = tree.node(n).is_some_and(|x| x.ascendancy_id.is_some());
-            let icon = tree.node_as(n, class, asc).map(|x| x.icon.clone()).unwrap_or_default();
-            (kind, name, ascendancy, icon)
-        })
-        .filter(|(_, name, _, _)| !name.is_empty())
-        .collect();
+    let missing = passives_left(&tree, &imported.build, &chosen, current, &c.allocated, data.as_deref());
     let off_plan: Vec<String> = c
         .allocated
         .iter()
@@ -160,9 +219,10 @@ pub fn alignment(state: &AppState) -> Value {
             "planned": total,
             "allocated_of_plan": done,
             "percent": (done * 100).checked_div(total).unwrap_or(0),
+            // `stage` is set on passives from a later stage than this one.
             "missing": missing
                 .iter()
-                .map(|(kind, name, asc, icon)| json!({"name": name, "kind": kind, "notable": *kind != "minor", "ascendancy": asc, "icon": icon}))
+                .map(|m| json!({"name": m.name, "kind": m.kind, "notable": m.kind != "minor", "ascendancy": m.ascendancy, "icon": m.icon, "stage": m.stage}))
                 .collect::<Vec<_>>(),
             "off_plan": off_plan,
             "allocated_total": c.allocated.len(),
@@ -171,4 +231,50 @@ pub fn alignment(state: &AppState) -> Value {
         "options": options,
         "note": "Allocated passives come from the game log (only allocations Lifeline has seen). The game doesn't log gems, so the skills are the plan to socket.",
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A real build and log: `LIFELINE_ALIGN_CHECK=<repoe dir>|<tree.json>|<build.json>|<Client.txt>
+    /// cargo test -p lifeline-app real_next_passives -- --ignored --nocapture`
+    /// prints the stage you're in and the next passives.
+    #[test]
+    #[ignore]
+    fn real_next_passives() {
+        let spec = std::env::var("LIFELINE_ALIGN_CHECK").expect("LIFELINE_ALIGN_CHECK");
+        let parts: Vec<&str> = spec.split('|').collect();
+        let files = lifeline_data::REPOE_FILES
+            .iter()
+            .map(|f| (f.to_string(), std::fs::read_to_string(format!("{}/{f}.json", parts[0])).unwrap()))
+            .collect();
+        let data = GameData::parse("local", &files).unwrap();
+        let tree = PassiveTree::from_json(&std::fs::read_to_string(parts[1]).unwrap()).unwrap();
+        let saved: Value = serde_json::from_str(&std::fs::read_to_string(parts[2]).unwrap()).unwrap();
+        let design: lifeline_model::BuildDesign = serde_json::from_value(saved["design"].clone()).unwrap();
+        let realized = lifeline_model::realize(&design, &tree, &data).unwrap();
+        let stages = lifeline_model::plan_stages(&realized.build, Some(&tree));
+        let chosen: Vec<&SpecStage> = stages.iter().filter(|s| s.chosen).collect();
+        let mut c = crate::state::Character::default();
+        for line in String::from_utf8_lossy(&std::fs::read(parts[3]).unwrap()).lines() {
+            if let Some(e) = lifeline_gamefiles::client_log::parse_line(line) {
+                crate::game::apply(&mut c, &e);
+            }
+        }
+        let here = crate::ai::current_stage(c.act, c.area_level);
+        let current = chosen
+            .iter()
+            .find(|s| s.stage_key == here)
+            .or_else(|| chosen.iter().filter(|s| s.stage_key <= here).max_by_key(|s| s.stage_key))
+            .or(chosen.first())
+            .copied()
+            .unwrap();
+        let left = passives_left(&tree, &realized.build, &chosen, current, &c.allocated, Some(&data));
+        println!("{:?} level {} in {} → {}: {} left in the plan", c.name, c.level, c.zone, current.stage, left.len());
+        for m in left.iter().take(8) {
+            println!("  {} {}", m.name, m.stage.as_deref().map(|s| format!("[{s}]")).unwrap_or_default());
+        }
+        assert!(!left.is_empty(), "the plan isn't finished at this level");
+    }
 }

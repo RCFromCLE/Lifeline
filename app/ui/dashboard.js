@@ -88,7 +88,7 @@ function renderPassives(a) {
     return;
   }
   const off = new Set(TPLAN.off_plan);
-  $("d-pcount").textContent = `${TPLAN.allocated.length} taken · ${TPLAN.planned.length} planned for ${TPLAN.stage}${off.size ? ` · ${off.size} off-plan` : ""}`;
+  $("d-pcount").textContent = `${TPLAN.ahead ? "This stage is done: on to the next. " : ""}${TPLAN.allocated.length} taken · ${TPLAN.planned.length} planned for ${TPLAN.stage}${off.size ? ` · ${off.size} off-plan` : ""}`;
 
   const next = TPLAN.next;
   $("d-next").innerHTML = next.length
