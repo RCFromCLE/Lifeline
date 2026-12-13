@@ -5,6 +5,12 @@
 /* Supports: the gem itself, no frame. */
 .gi-sup { filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.7)); }
 .gi-broken { display: none; }
+/* A support's level (the Uncut Support Gem it's cut from) on the gem's corner. */
+.gi-lv { position: relative; display: inline-flex; flex: none; vertical-align: middle; }
+.gi-lv > b { position: absolute; right: -4px; bottom: -4px; min-width: 13px; height: 13px; padding: 0 2px; box-sizing: border-box;
+  border-radius: 7px; background: #120d08; border: 1px solid rgba(217, 169, 87, 0.85); color: #f1d9a6;
+  font: 700 9.5px/11px system-ui, sans-serif; text-align: center; pointer-events: none; }
+.gi-lv:has(.gi-broken) { display: none; }
 .pi { position: relative; display: inline-block; flex: none; vertical-align: middle; }
 .pi-i, .pi-f { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); background-repeat: no-repeat; }
 .pi-f { width: 100%; height: 100%; }

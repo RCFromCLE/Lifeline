@@ -42,19 +42,30 @@ function gemEntry(name, support) {
   const [first, second] = support ? [ICONS.supports, ICONS.skills] : [ICONS.skills, ICONS.supports];
   return first?.[k] || second?.[k] || null;
 }
+/** A support gem's level (1–5): the Uncut Support Gem level it's cut from.
+ *  0 when unknown or not cut (lineage supports). */
+function supportLevel(name) {
+  const k = String(name || "").trim().toLowerCase();
+  return Number(ICONS?.supports?.[k]?.[3]) || 0;
+}
+const levelNote = lv => `Level ${lv} support: cut from a level ${lv}+ Uncut Support Gem`;
 /** What a gem does, as plain text (for hover). */
 function gemText(name, support) {
   const e = gemEntry(name, support);
   if (!e) return "";
-  return [e[1], ...(e[2] || [])].filter(Boolean).join("\n");
+  const lv = support ? supportLevel(name) : 0;
+  return [lv ? levelNote(lv) : "", e[1], ...(e[2] || [])].filter(Boolean).join("\n");
 }
-/** A gem as the game shows it: an active's skill icon, a support's gem.
- *  Falls back to the attribute-coloured dot. `size` is any CSS length. */
+/** A gem as the game shows it: an active's skill icon, a support's gem with
+ *  its level on the corner. Falls back to the attribute-coloured dot. `size`
+ *  is any CSS length. */
 function gemIcon(name, support, attr, size) {
   const e = gemEntry(name, support);
   if (!e?.[0]) return gemDot(attr);
   const style = size ? ` style="width:${size};height:${size}"` : "";
-  return `<img class="gi ${support ? "gi-sup" : "gi-sk"}" src="${escapeHtml(ICONS.gem_base + e[0])}" alt="" loading="lazy" decoding="async"${style}>`;
+  const img = `<img class="gi ${support ? "gi-sup" : "gi-sk"}" src="${escapeHtml(ICONS.gem_base + e[0])}" alt="" loading="lazy" decoding="async"${style}>`;
+  const lv = support ? supportLevel(name) : 0;
+  return lv ? `<span class="gi-lv" title="${escapeHtml(levelNote(lv))}">${img}<b>${lv}</b></span>` : img;
 }
 
 // Passive frames, by kind and state (taken, next to take, not yet).

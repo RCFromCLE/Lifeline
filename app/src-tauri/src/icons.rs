@@ -55,7 +55,7 @@ fn sheet(state: &AppState, name: &str) -> Option<Value> {
 
 /// Everything the pages need to draw gems and passives as the game does:
 /// `skills` / `supports` map a lower-case gem name to `[icon, description,
-/// effects]` (icon under `gem_base`); `passives` is the tree's icon sheet
+/// effects]` (icon under `gem_base`), supports with their level after; `passives` is the tree's icon sheet
 /// (keys like `notableActive:<node icon>`); `frames` the rings around them.
 pub fn icons(state: &AppState) -> Value {
     let mut skills: HashMap<String, (u64, Value)> = HashMap::new();
@@ -63,8 +63,10 @@ pub fn icons(state: &AppState) -> Value {
     if let Ok(data) = crate::gamedata::load(state) {
         for g in data.gems() {
             let Some(icon) = &g.icon else { continue };
+            // A support's level: the Uncut Support Gem level it's cut from
+            // (1–5; 0 for lineage and other gems that aren't cut).
             let entry = if g.kind == "support" {
-                json!([icon, g.description, g.support_effects.iter().take(EFFECTS_SHOWN).collect::<Vec<_>>()])
+                json!([icon, g.description, g.support_effects.iter().take(EFFECTS_SHOWN).collect::<Vec<_>>(), g.crafting_level])
             } else {
                 json!([icon, g.description, []])
             };
