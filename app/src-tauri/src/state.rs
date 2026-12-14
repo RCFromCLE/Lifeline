@@ -36,6 +36,10 @@ pub struct Character {
     /// select) since the last level-up: only then can your character change.
     #[serde(skip)]
     pub logged_in: bool,
+    /// You were slain since your last level-up (in hardcore, the end of the
+    /// character: back on the beach is a new one).
+    #[serde(skip)]
+    pub slain: bool,
 }
 
 /// One line of the playthrough log (shown on the dashboard).
@@ -79,6 +83,12 @@ pub struct Settings {
     /// Where the player left the overlay (logical px, top-left); None: the
     /// top-left corner of the game's screen.
     pub overlay_pos: Option<(f64, f64)>,
+    /// The death counter, kept by hand (+ and − on the character line).
+    pub deaths: u32,
+    /// "Reset character" was pressed after this log time: rereading the log
+    /// at startup starts a new character there too. Cleared once the new one
+    /// levels up (the log names it then).
+    pub reset_at: Option<String>,
 }
 
 /// How to name controls for this player, for the skill coach.
@@ -101,6 +111,8 @@ impl Default for Settings {
             passive_sound: true,
             filter_check: true,
             overlay_pos: None,
+            deaths: 0,
+            reset_at: None,
         }
     }
 }
@@ -166,6 +178,8 @@ pub struct AppState {
     pub build_steps: Mutex<Vec<String>>,
     /// The overlay is unlocked for dragging (it stays where it's dropped).
     pub overlay_unlocked: std::sync::atomic::AtomicBool,
+    /// Time of the newest game log line read (`YYYY/MM/DD HH:MM:SS`).
+    pub last_log_time: Mutex<String>,
 }
 
 impl AppState {
@@ -186,6 +200,7 @@ impl AppState {
             build_busy: std::sync::atomic::AtomicBool::new(false),
             build_steps: Mutex::new(Vec::new()),
             overlay_unlocked: std::sync::atomic::AtomicBool::new(false),
+            last_log_time: Mutex::new(String::new()),
             data_dir,
         }
     }

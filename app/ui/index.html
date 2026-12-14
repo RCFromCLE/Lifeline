@@ -18,6 +18,13 @@
       <div class="char-meta" id="char-meta"></div>
       <button class="following hidden" id="following" title="Open your current build"></button>
     </div>
+    <div class="deaths" title="Deaths, counted by hand: press + when you die">
+      <button class="dbtn" data-death="-1" title="One fewer">−</button>
+      <span class="dcount"><span class="skull" aria-hidden="true">☠</span><b data-deaths>0</b></span>
+      <button class="dbtn" data-death="1" title="Add a death">+</button>
+      <button class="dbtn" data-death-reset title="Set the count back to 0 (click twice)">↺</button>
+    </div>
+    <button class="ghost newchar" data-new-char title="Died and back on the beach? Start the plan over for your new character (click twice). Lifeline does this by itself after a death and a new start on the beach.">New character</button>
     <button class="update hidden" id="update" title="A newer Lifeline is available">New version</button>
     <button class="update hidden" id="filter-update" title="Install NeverSink's newest item filter into the game's folder">Item filter</button>
     <button id="open-dash" title="Open the dashboard (skills, supports and passives) for a second screen">Dashboard</button>

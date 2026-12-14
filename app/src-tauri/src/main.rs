@@ -316,6 +316,30 @@ pub fn debug_log(state: &AppState, msg: &str) {
     }
 }
 
+/// The death counter: read it (no arguments), add to it (`delta`, + or −), or
+/// set it (`set`, 0 to start over). Every window hears the new count.
+#[tauri::command]
+fn deaths(app: AppHandle, delta: Option<i64>, set: Option<u32>) -> Result<u32, String> {
+    let state = app.state::<AppState>();
+    let mut s = state.settings.lock().unwrap();
+    if delta.is_none() && set.is_none() {
+        return Ok(s.deaths);
+    }
+    let count = set.unwrap_or_else(|| (i64::from(s.deaths) + delta.unwrap_or(0)).clamp(0, 99_999) as u32);
+    s.deaths = count;
+    s.save(&state.data_dir)?;
+    drop(s);
+    let _ = app.emit("deaths", count);
+    Ok(count)
+}
+
+/// You're on a new character (back on the beach): the plan starts over until
+/// the log names it at level 2.
+#[tauri::command]
+fn reset_character(app: AppHandle) {
+    game::reset_character(&app);
+}
+
 /// The Settings form: controls and text size.
 #[tauri::command]
 fn save_settings(app: AppHandle, mut settings: Settings) -> Result<(), String> {
@@ -325,6 +349,8 @@ fn save_settings(app: AppHandle, mut settings: Settings) -> Result<(), String> {
         let current = state.settings.lock().unwrap();
         settings.active_saved = current.active_saved;
         settings.overlay_pos = current.overlay_pos;
+        settings.deaths = current.deaths;
+        settings.reset_at = current.reset_at.clone();
         settings.onboarded = settings.onboarded || current.onboarded;
     }
     if !matches!(settings.input.as_str(), "playstation" | "xbox" | "keyboard") {
@@ -433,6 +459,8 @@ fn main() {
             Ok(())
         })
         .invoke_handler(tauri::generate_handler![
+            deaths,
+            reset_character,
             snapshot,
             import_build,
             write_stages,

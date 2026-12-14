@@ -13,7 +13,7 @@ const NEXT_SHOWN = 8;              // the very next passives
 // ---- header ----
 function renderHeader(c) {
   if (!c) return;
-  $("d-name").textContent = c.name || "Waiting for the game log…";
+  $("d-name").textContent = c.name || (c.zone ? NEW_CHAR : "Waiting for the game log…");
   const where = c.zone ? `${c.zone} · area ${c.area_level}${c.act ? ` · Act ${c.act}` : ""}` : "";
   $("d-meta").textContent = [c.class, where, FOLLOWING ? `Following ${FOLLOWING}` : ""].filter(Boolean).join(" · ");
   $("d-level").textContent = c.name ? c.level : "—";

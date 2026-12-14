@@ -48,6 +48,7 @@ pub(crate) fn apply(c: &mut Character, e: &LogEvent) -> (bool, Option<(&'static 
         }
         EventKind::LevelUp { character, class, level } => {
             c.logged_in = false;
+            c.slain = false;
             if c.name.as_deref() != Some(character.as_str()) {
                 // Switching characters: keep each one's allocated passives.
                 let mut others = std::mem::take(&mut c.others);
@@ -74,6 +75,12 @@ pub(crate) fn apply(c: &mut Character, e: &LogEvent) -> (bool, Option<(&'static 
             (true, Some(("level", format!("{character} reached level {level}"))))
         }
         EventKind::AreaGenerated { area_id, area_level, .. } => {
+            // Slain, back to character select, and on the beach: in hardcore
+            // that's a new character. The log names it only at level 2.
+            let fresh = c.slain && c.logged_in && area_id == NEW_CHARACTER_AREA && c.name.is_some();
+            if fresh {
+                start_fresh(c);
+            }
             c.area_id = area_id.clone();
             c.area_level = *area_level;
             // Hideouts and trials aren't on the campaign map: stay in the act
@@ -83,7 +90,8 @@ pub(crate) fn apply(c: &mut Character, e: &LogEvent) -> (bool, Option<(&'static 
                 None if is_side_area(area_id) => {}
                 None => c.act = None,
             }
-            (true, None)
+            let note = fresh.then(|| ("level", "New character: starting the plan over".to_owned()));
+            (true, note)
         }
         EventKind::SceneEntered { name } => {
             c.zone = name.clone();
@@ -91,6 +99,7 @@ pub(crate) fn apply(c: &mut Character, e: &LogEvent) -> (bool, Option<(&'static 
             (true, Some(("zone", format!("{name} (area {}){act}", c.area_level))))
         }
         EventKind::Slain { character } if c.name.as_deref() == Some(character.as_str()) => {
+            c.slain = true;
             (false, Some(("death", format!("{character} was slain in {}", c.zone))))
         }
         EventKind::PassiveAllocated { id, name } => {
@@ -131,6 +140,56 @@ pub(crate) fn apply(c: &mut Character, e: &LogEvent) -> (bool, Option<(&'static 
         }
         _ => (false, None),
     }
+}
+
+/// Where every new character starts (Act 1, The Riverbank).
+const NEW_CHARACTER_AREA: &str = "G1_1";
+
+/// A new character the log hasn't named yet (it does at level 2): nobody,
+/// level 0, no passives. The old one's passives are kept, as for a switch.
+pub(crate) fn start_fresh(c: &mut Character) {
+    let mut others = std::mem::take(&mut c.others);
+    if let Some(old) = c.name.take() {
+        others.insert(old, std::mem::take(&mut c.allocated));
+    }
+    *c = Character {
+        zone: c.zone.clone(),
+        area_id: c.area_id.clone(),
+        area_level: c.area_level,
+        act: c.act,
+        others,
+        strangers: std::mem::take(&mut c.strangers),
+        logged_in: c.logged_in,
+        ..Character::default()
+    };
+}
+
+/// Forgets a "Reset character" made before `time`, once a level-up after it
+/// has named the new character.
+fn clear_reset_mark(state: &AppState, time: &str) {
+    let mut s = state.settings.lock().unwrap();
+    if s.reset_at.as_deref().is_some_and(|t| time > t) && state.character.lock().unwrap().name.is_some() {
+        s.reset_at = None;
+        let _ = s.save(&state.data_dir);
+    }
+}
+
+/// "Reset character": you're on a new character the log hasn't named yet.
+/// Kept across restarts until the new one levels up.
+pub fn reset_character(app: &AppHandle) {
+    let state = app.state::<AppState>();
+    start_fresh(&mut state.character.lock().unwrap());
+    let time = state.last_log_time.lock().unwrap().clone();
+    {
+        let mut s = state.settings.lock().unwrap();
+        s.reset_at = Some(time.clone());
+        let _ = s.save(&state.data_dir);
+    }
+    let item = FeedItem { time, kind: "level".into(), text: "Character reset: starting the plan over".into() };
+    state.feed.lock().unwrap().push(item.clone());
+    let _ = app.emit("feed", &item);
+    let character = state.character.lock().unwrap().clone();
+    let _ = app.emit("character", &character);
 }
 
 /// Undoes a switch to `wrong`, a party member taken for you: back to the
@@ -185,6 +244,8 @@ pub fn spawn_log_watcher(app: AppHandle) {
         };
         let mut tailer = LogTailer::from_start(&path);
         let mut backfilled = false;
+        // "Reset character" pressed in an earlier session: start over there again.
+        let mut reset_at = app.state::<AppState>().settings.lock().unwrap().reset_at.clone();
         crate::debug_log(&app.state::<AppState>(), &format!("log watcher started on {}", path.display()));
         loop {
             let started = std::time::Instant::now();
@@ -193,8 +254,17 @@ pub fn spawn_log_watcher(app: AppHandle) {
                 let mut changed = false;
                 for line in lines {
                     if let Some(event) = client_log::parse_line(&line) {
+                        if reset_at.as_ref().is_some_and(|t| event.timestamp > *t) {
+                            reset_at = None;
+                            start_fresh(&mut state.character.lock().unwrap());
+                        }
                         let (did, note) = apply(&mut state.character.lock().unwrap(), &event);
                         changed |= did;
+                        *state.last_log_time.lock().unwrap() = event.timestamp.clone();
+                        // Named now: the reset needn't be redone at the next start.
+                        if matches!(event.kind, EventKind::LevelUp { .. }) && reset_at.is_none() {
+                            clear_reset_mark(&state, &event.timestamp);
+                        }
                         if let Some((kind, text)) = note {
                             let item = FeedItem { time: event.timestamp.clone(), kind: kind.into(), text };
                             {
@@ -213,6 +283,10 @@ pub fn spawn_log_watcher(app: AppHandle) {
                             passive_taken(&app, &state, id, name);
                         }
                     }
+                }
+                // Pressed after the last line there is: start over at the end.
+                if !backfilled && reset_at.take().is_some() {
+                    start_fresh(&mut state.character.lock().unwrap());
                 }
                 if changed || !backfilled {
                     let character = state.character.lock().unwrap().clone();
@@ -331,6 +405,41 @@ mod tests {
         assert_eq!(c.name.as_deref(), Some("Alt"));
     }
 
+    /// Hardcore: slain, back to character select, a new character on the
+    /// beach. The log names it only at level 2; until then it's nobody.
+    #[test]
+    fn a_new_character_after_a_hardcore_death_starts_over() {
+        let mut c = Character::default();
+        let level = |name: &str, level: u32| ev(EventKind::LevelUp { character: name.into(), class: "Shadow".into(), level });
+        apply(&mut c, &ev(EventKind::LoggedIn));
+        apply(&mut c, &level("DangerousOutcomes", 11));
+        apply(&mut c, &ev(EventKind::PassiveAllocated { id: "dexterity6".into(), name: "Attribute".into() }));
+        apply(&mut c, &area("G1_11", 10));
+        apply(&mut c, &ev(EventKind::Slain { character: "DangerousOutcomes".into() }));
+        // Softcore: back in town, same character.
+        apply(&mut c, &area("G1_town", 15));
+        assert_eq!(c.name.as_deref(), Some("DangerousOutcomes"));
+        apply(&mut c, &ev(EventKind::LoggedIn));
+        let (_, note) = apply(&mut c, &area("G1_1", 1));
+        assert_eq!(c.name, None, "a new character");
+        assert!(c.allocated.is_empty() && c.level == 0);
+        assert_eq!(c.act, Some(1));
+        assert!(note.is_some_and(|(_, t)| t.contains("New character")));
+        apply(&mut c, &level("NextTry", 2));
+        assert_eq!((c.name.as_deref(), c.level), (Some("NextTry"), 2));
+
+        // Alive, logging back in on the beach: still you.
+        apply(&mut c, &ev(EventKind::LoggedIn));
+        apply(&mut c, &area("G1_1", 1));
+        assert_eq!(c.name.as_deref(), Some("NextTry"));
+
+        // The button, any time.
+        start_fresh(&mut c);
+        assert_eq!(c.name, None);
+        apply(&mut c, &level("Another", 2));
+        assert_eq!(c.name.as_deref(), Some("Another"));
+    }
+
     /// Your buddy's case: their Lifeline, your level-ups in their log. The
     /// notable they took between yours stays taken.
     #[test]
@@ -357,7 +466,12 @@ mod tests {
         let mut you = Vec::new();
         for line in String::from_utf8_lossy(&bytes).lines() {
             if let Some(e) = client_log::parse_line(line) {
-                apply(&mut c, &e);
+                let before = c.name.clone();
+                if let (_, Some((_, note))) = apply(&mut c, &e) {
+                    if note.starts_with("New character") {
+                        println!("{}: new character after {:?}", e.timestamp, before);
+                    }
+                }
                 if c.name.is_some() && you.last() != Some(&c.name) {
                     you.push(c.name.clone());
                 }

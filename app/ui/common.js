@@ -16,8 +16,10 @@ function gemStyle(attr) {
 }
 const gemDot = attr => `<span class="gd" style="${gemStyle(attr)}"></span>`;
 
+const NEW_CHAR = "New character (the game log names it at level 2)";
 function describeCharacter(c) {
-  const name = c.name ? `${c.name} — ${c.class} level ${c.level}` : "No character seen in the log yet";
+  // No name but somewhere in the game: a new character (named at level 2).
+  const name = c.name ? `${c.name} — ${c.class} level ${c.level}` : c.zone ? NEW_CHAR : "No character seen in the log yet";
   const where = c.zone ? `${c.zone} · area ${c.area_level}${c.act ? ` · Act ${c.act}` : ""}` : "";
   return { name, where };
 }
@@ -101,3 +103,41 @@ function passiveIcon(icon, kind, opts = {}) {
 }
 /** Pixels for a size in rem on this page. */
 const remPx = rem => Math.round(rem * parseFloat(getComputedStyle(document.documentElement).fontSize || "16"));
+
+// ---- death counter and "New character" (main window and dashboard) ----
+// Buttons by data attribute: data-death="1" / "-1" add or take one,
+// data-death-reset sets 0, data-new-char starts the plan over. The last two
+// ask for a second click. Every window shows the same count.
+function showDeaths(n) {
+  document.querySelectorAll("[data-deaths]").forEach(e => { e.textContent = String(n ?? 0); });
+}
+/** Runs `act` on the second click within 3 s; the first says "Sure?". */
+function twoClicks(btn, act) {
+  if (btn.dataset.armed) {
+    clearTimeout(Number(btn.dataset.armed));
+    delete btn.dataset.armed;
+    btn.textContent = btn.dataset.label;
+    btn.classList.remove("armed");
+    act();
+    return;
+  }
+  btn.dataset.label = btn.textContent;
+  btn.textContent = btn.textContent.length > 2 ? "Sure? Click again" : "Sure?";
+  btn.classList.add("armed");
+  btn.dataset.armed = String(setTimeout(() => {
+    delete btn.dataset.armed;
+    btn.textContent = btn.dataset.label;
+    btn.classList.remove("armed");
+  }, 3000));
+}
+if (document.querySelector("[data-deaths], [data-new-char]")) {
+  invoke("deaths").then(showDeaths).catch(() => {});
+  listen("deaths", ({ payload }) => showDeaths(payload));
+  document.addEventListener("click", ev => {
+    const b = ev.target.closest?.("[data-death], [data-death-reset], [data-new-char]");
+    if (!b) return;
+    if (b.dataset.death) invoke("deaths", { delta: Number(b.dataset.death) }).then(showDeaths).catch(() => {});
+    else if ("deathReset" in b.dataset) twoClicks(b, () => invoke("deaths", { set: 0 }).then(showDeaths).catch(() => {}));
+    else twoClicks(b, () => invoke("reset_character").catch(() => {}));
+  });
+}

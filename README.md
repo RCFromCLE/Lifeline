@@ -110,6 +110,7 @@ claude auth login --claudeai             # sign in with your Claude account (ope
 
 - **Game log:** found automatically in any Steam library or the standalone folder. If Lifeline says it wasn't found, start the game once; the app keeps checking.
 - **Passives come from the log.** Lifeline sees a passive when you allocate it while the log is being written, so it knows the passives taken since you started that character on this PC.
+- **Died in hardcore?** When your character is slain and you start again on the beach, Lifeline starts the plan over for the new one (the game's log names it at level 2). The **New character** button does the same by hand, and the ☠ counter beside it keeps your deaths (press + when you die).
 - **Gems aren't in the log.** The skills shown are the plan to socket, not what you have socketed.
 - **The overlay** shows only while the game is the window in front. Play in Windowed Fullscreen; exclusive fullscreen hides it.
 - **New game data** (after a patch) is picked up within 12 hours. Lifeline then asks you to follow your build again and send it to the game planner, so the planner files get the new skills.
