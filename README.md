@@ -76,6 +76,7 @@
 
 **Dashboard**
 - A second-screen view of your skills, supports and next passives, with the game's icons and a line on what each support does.
+- How to play, act by act: the guide's notes for the act, then short rotations for packs, bosses, what to keep on and what to do in trouble. Featured builds use the guide's own boss rotation (steps that need a later skill say when it arrives). Otherwise the rotations come from the skill coach, or are worked out from each skill's game data. Each skill shows its job and the guide's note on it.
 - Gear for every act with its levels: what to wear now, which slots to change this act, the guide's gear notes, and the act where you switch into the final setup. Named bases and uniques show the game's item art.
 - What to scale on your gear, in order: life or energy shield first (energy shield for Chaos Inoculation builds), then resistances, then armour, evasion or energy shield, then damage, with the armour bases to wear. Each slot lists its stats in that order, colour-coded. The order also shows on the Current tab.
 

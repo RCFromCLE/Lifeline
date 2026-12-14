@@ -193,6 +193,16 @@ pub fn create(state: &AppState, design: &BuildDesign) -> Result<(DesignReport, I
     Ok((report, v))
 }
 
+/// The design being followed, when the current build is one made in Lifeline
+/// (its per-act notes aren't in the staged build).
+pub fn followed_design(state: &AppState) -> Option<BuildDesign> {
+    let text = std::fs::read_to_string(state.data_dir.join(SAVED_BUILD)).ok()?;
+    match serde_json::from_str::<SavedBuild>(&text).ok()? {
+        SavedBuild::Design { design } => Some(design),
+        _ => None,
+    }
+}
+
 /// Restores the saved build at startup; returns its view.
 pub fn restore(state: &AppState) -> Option<ImportView> {
     let text = std::fs::read_to_string(state.data_dir.join(SAVED_BUILD)).ok()?;

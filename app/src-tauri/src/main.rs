@@ -20,6 +20,7 @@ mod gear;
 mod icons;
 mod mcp;
 mod overlay;
+mod play;
 mod setup;
 mod single;
 mod skills;
@@ -149,6 +150,14 @@ async fn class_art(app: AppHandle) -> serde_json::Value {
 #[tauri::command]
 async fn gear_plan(app: AppHandle) -> serde_json::Value {
     tauri::async_runtime::spawn_blocking(move || gear::gear_plan(&app.state::<AppState>()))
+        .await
+        .unwrap_or_default()
+}
+
+/// How to play the followed build, act by act (see play.rs).
+#[tauri::command]
+async fn play_guide(app: AppHandle) -> serde_json::Value {
+    tauri::async_runtime::spawn_blocking(move || play::play_guide(&app.state::<AppState>()))
         .await
         .unwrap_or_default()
 }
@@ -475,6 +484,7 @@ fn main() {
             class_art,
             game_icons,
             gear_plan,
+            play_guide,
             active_saved,
             library,
             save_idea,

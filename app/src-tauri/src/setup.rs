@@ -119,7 +119,29 @@ pub fn open_url(url: &str) -> Result<(), String> {
     if !url.starts_with("https://") || url.len() > 2000 || url.chars().any(|c| c.is_whitespace() || c.is_control() || matches!(c, '"' | ',' | '\\')) {
         return Err("Only https links can be opened.".into());
     }
-    Command::new("explorer.exe").arg(url).spawn().map(|_| ()).map_err(|e| e.to_string())
+    shell_open(url)
+}
+
+/// Hands the link to Windows' default browser (as a double-click on it
+/// would); explorer.exe can drop long links or ones with a query string.
+#[cfg(windows)]
+fn shell_open(url: &str) -> Result<(), String> {
+    use windows::core::{w, HSTRING, PCWSTR};
+    use windows::Win32::UI::Shell::ShellExecuteW;
+    use windows::Win32::UI::WindowsAndMessaging::SW_SHOWNORMAL;
+    let file = HSTRING::from(url);
+    // Success is any value above 32 (the old HINSTANCE convention).
+    let code = unsafe { ShellExecuteW(None, w!("open"), &file, PCWSTR::null(), PCWSTR::null(), SW_SHOWNORMAL) };
+    if code.0 as isize > 32 {
+        Ok(())
+    } else {
+        Command::new("explorer.exe").arg(url).spawn().map(|_| ()).map_err(|e| e.to_string())
+    }
+}
+
+#[cfg(not(windows))]
+fn shell_open(url: &str) -> Result<(), String> {
+    Command::new("xdg-open").arg(url).spawn().map(|_| ()).map_err(|e| e.to_string())
 }
 
 /// A newer release on GitHub, if any: (version, page). Quietly None when

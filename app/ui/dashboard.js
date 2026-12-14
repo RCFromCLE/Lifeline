@@ -38,8 +38,11 @@ function renderSkills(a, coach) {
     $("d-skills-note").textContent = "";
     return;
   }
+  const guided = name => playStage(PLAY?.current)?.skills?.find(x => x.name.toLowerCase() === name.toLowerCase());
   $("d-skills").innerHTML = skills.map(s => {
     const cs = coachFor(s.name);
+    const gs = guided(s.name);
+    const role = cs?.role || gs?.role;
     // Each support: its gem, its name, and why it's there (the coach's
     // reason, else what the gem does).
     const sups = s.supports.length
@@ -52,9 +55,10 @@ function renderSkills(a, coach) {
     return `<div class="sk">
       <div class="sk-top" data-gem="${esc(s.name)}">${gemIcon(s.name, false, s.attr, "3rem")}
         <div class="sk-title"><span class="sk-name">${esc(s.name)}</span>
-          ${cs?.role ? `<span class="sk-role">${esc(cs.role)}</span>` : ""}</div>
+          ${role ? `<span class="sk-role">${esc(role)}</span>` : ""}</div>
         ${cs?.button ? `<span class="sk-key">${esc(cs.button)}</span>` : ""}
         <span class="sk-count">${s.supports.length} support${s.supports.length === 1 ? "" : "s"}</span></div>
+      ${gs?.note ? `<div class="sk-note">${esc(gs.note)}</div>` : ""}
       <ol class="sk-sups">${sups}</ol>
     </div>`;
   }).join("") + earlyOptions(a);
@@ -231,6 +235,69 @@ $("g-acts").addEventListener("click", ev => {
   renderGear();
 });
 
+// ---- how to play: the guide's words for each act, and short rotations ----
+let PLAY = null;        // play_guide result
+let PLAY_PICK = null;   // stage index picked on the strip (null = the current one)
+const playStage = i => PLAY?.stages?.[i ?? -1];
+
+/** Text with the act's skill names shown as their gems (hover for what they do). */
+function withGems(text, names) {
+  const safe = esc(text);
+  const list = [...new Set(names)].filter(Boolean).sort((a, b) => b.length - a.length).map(esc);
+  if (!list.length) return safe;
+  const re = new RegExp(`(${list.map(n => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")).join("|")})`, "g");
+  const raw = new Map(names.map(n => [esc(n), n]));
+  return safe.replace(re, m => `<span class="p-gem" data-gem="${esc(raw.get(m) || m)}">${gemIcon(raw.get(m) || m, false, "", "1.35rem")}${m}</span>`);
+}
+
+const SITUATION_CLASS = { "Packs": "packs", "Bosses": "boss", "Always on": "on", "In trouble": "trouble" };
+
+function renderPlay() {
+  const p = PLAY;
+  const stages = p?.stages || [];
+  if (!stages.length) {
+    $("p-now").textContent = "";
+    $("p-acts").innerHTML = "";
+    $("p-body").innerHTML = `<p class="hint">${esc(p?.note || "Follow a build in Lifeline to see how to play it, act by act.")}</p>`;
+    return;
+  }
+  const cur = p.current ?? 0;
+  const pick = PLAY_PICK ?? cur;
+  const lv = s => `${s.levels[0]}–${s.levels[1]}`;
+  $("p-now").textContent = `${stages[pick].stage} · levels ${lv(stages[pick])}`;
+  $("p-acts").innerHTML = stages.map((s, i) => {
+    const cls = [i === cur && "cur", i === pick && "pick", i < cur && "past"].filter(Boolean).join(" ");
+    return `<button class="g-act ${cls}" data-pact="${i}" role="tab" aria-selected="${i === pick}" title="${esc(`${s.stage}, levels ${lv(s)}`)}">
+      <span class="g-an">${esc(s.stage.replace("Act ", "A"))}</span><span class="g-al">${lv(s)}</span></button>`;
+  }).join("");
+
+  const s = stages[pick];
+  // Every skill the build uses by the end, so a later skill a step names still shows as a gem.
+  const names = stages.flatMap(x => x.skills.map(k => k.name));
+  const when = pick === cur ? "" : pick < cur ? "Earlier: " : "Later: ";
+  const plan = s.plan
+    ? `<div class="g-guide p-plan"><span class="g-k">${s.from_guide ? "Guide" : "Build notes"}</span> ${when ? `<b>${esc(when)}</b>` : ""}${withGems(s.plan, names)}</div>`
+    : "";
+  const step = x => typeof x === "string"
+    ? `<li>${withGems(x, names)}</li>`
+    : `<li class="${x.later ? "later" : ""}">${withGems(x.text, names)}${x.later ? ` <span class="p-later">from ${esc(x.later)}</span>` : ""}</li>`;
+  const rots = s.rotations.map(r => `<div class="p-rot ${SITUATION_CLASS[r.situation] || ""}">
+      <div class="p-sit">${esc(r.situation)}${r.guide ? ` <span class="p-src">the guide's</span>` : ""}</div>
+      <ol>${(r.steps || []).map(step).join("")}</ol></div>`).join("");
+  const src = s.source === "coach"
+    ? `Rotations from the skill coach for ${esc(s.stage)}.`
+    : "Packs and trouble are worked out from each skill's game data; the guide's own words are marked.";
+  $("p-body").innerHTML = `${plan}<div class="p-rots">${rots}</div><div class="hint p-foot">${src}</div>`;
+}
+
+$("p-acts").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-pact]");
+  if (!b) return;
+  const i = Number(b.dataset.pact);
+  PLAY_PICK = i === (PLAY?.current ?? 0) ? null : i;
+  renderPlay();
+});
+
 // ---- refresh (debounced; game events arrive in bursts) ----
 let refreshTimer = null, lastRefresh = 0;
 function scheduleRefresh(minGap = 0) {
@@ -241,11 +308,15 @@ function scheduleRefresh(minGap = 0) {
 
 async function refresh() {
   lastRefresh = Date.now();
-  const [a, coach, gear] = await Promise.all([
+  const [a, coach, gear, play] = await Promise.all([
     invoke("build_alignment").catch(() => null),
     invoke("skills_snapshot").catch(() => null),
     invoke("gear_plan").catch(() => null),
+    invoke("play_guide").catch(() => null),
   ]);
+  if (play?.current !== PLAY?.current || play?.build !== PLAY?.build) PLAY_PICK = null;
+  PLAY = play;
+  renderPlay();
   FOLLOWING = a?.build || null;
   // A new act (or build) shows its own gear again.
   if (gear?.current !== GEAR?.current || gear?.build !== GEAR?.build) GEAR_PICK = null;
