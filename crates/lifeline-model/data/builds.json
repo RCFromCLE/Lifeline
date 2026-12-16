@@ -51121,5 +51121,772 @@
       }
     ],
     "added": "2026-12-12"
+  },
+  {
+    "id": "shadow-infiltrator-gas-arrow",
+    "class": "Shadow",
+    "ascendancy": "Infiltrator",
+    "name": "Gas Arrow Infiltrator (Fubgun)",
+    "summary": "The Flame of Hope bow grants Blazing Vortex: fire Gas Arrow into the vortex and it spits out a ring of copied arrows, each leaving a gas cloud. Flamewalker from Birth of Fury, made a detonator by Leave No Trace, sets the clouds off. Expert Planning gives the vortex a second charge. Bosses lose their resistances to Exposure on weapon set II plus Elemental Weakness. Levelled as a trapper; swap after level 50 once the bow and boots are in your stash.",
+    "style": [
+      "ranged",
+      "projectile"
+    ],
+    "damage": [
+      "fire",
+      "detonation",
+      "exposure"
+    ],
+    "defences": [
+      "life",
+      "evasion",
+      "energy shield",
+      "Runic Ward (Cadigan's Forge)",
+      "Wind Dancer",
+      "Ghost Dance",
+      "Stealth (Shroud)"
+    ],
+    "ratings": {
+      "damage": 5,
+      "tankiness": 3,
+      "clear_speed": 5,
+      "bossing": 4,
+      "budget": 3,
+      "complexity": 2,
+      "hardcore": 3
+    },
+    "main_skill": "Gas Arrow",
+    "skills": [
+      {
+        "gem": "Gas Arrow",
+        "supports": [
+          "Fire Attunement",
+          "Elemental Armament II",
+          "Heavy Projectiles II",
+          "Fire Mastery",
+          "Longshot II"
+        ]
+      },
+      {
+        "gem": "Blazing Vortex",
+        "supports": [
+          "Multishot II",
+          "Durability II",
+          "Cooldown Recovery II",
+          "Concentrated Area",
+          "Heavy Projectiles II"
+        ]
+      },
+      {
+        "gem": "Flamewalker",
+        "supports": [
+          "Magnified Area II"
+        ]
+      },
+      {
+        "gem": "Projected Mirage",
+        "supports": [
+          "Concentrated Area",
+          "Cooldown Recovery II",
+          "Elemental Armament II"
+        ]
+      },
+      {
+        "gem": "Frost Bomb",
+        "supports": [
+          "Potent Exposure",
+          "Prolonged Duration II"
+        ]
+      },
+      {
+        "gem": "Elemental Weakness",
+        "supports": [
+          "Efficiency II",
+          "Prolonged Duration II",
+          "Heightened Curse"
+        ]
+      },
+      {
+        "gem": "Shroud",
+        "supports": [
+          "Rage III",
+          "Conceal",
+          "Rapid Attacks II"
+        ]
+      },
+      {
+        "gem": "Remnants of Kalguur",
+        "supports": [
+          "Precision II",
+          "Herbalism II",
+          "Vitality II",
+          "Clarity II",
+          "Cool Headed"
+        ]
+      },
+      {
+        "gem": "Wind Dancer",
+        "supports": [
+          "Knockback",
+          "Clarity I"
+        ]
+      },
+      {
+        "gem": "Ghost Dance",
+        "supports": [
+          "Cooldown Recovery I"
+        ]
+      },
+      {
+        "gem": "Mana Remnants",
+        "supports": [
+          "Abundant Remnants II",
+          "Harmonic Remnants II",
+          "Remnant Potency"
+        ]
+      },
+      {
+        "gem": "Frost Wall",
+        "supports": [
+          "Cooldown Recovery II",
+          "Magnified Area II",
+          "Spell Cascade"
+        ]
+      }
+    ],
+    "leveling": [
+      {
+        "gem": "Shrapnel Trap",
+        "supports": [
+          "Brutality I"
+        ]
+      },
+      {
+        "gem": "Freezing Trap",
+        "supports": [
+          "Elemental Armament I",
+          "Ice Bite I"
+        ]
+      },
+      {
+        "gem": "Shroud",
+        "supports": [
+          "Conceal",
+          "Rapid Attacks I"
+        ]
+      },
+      {
+        "gem": "Frost Bomb",
+        "supports": []
+      },
+      {
+        "gem": "Concussive Trap",
+        "supports": [
+          "Elemental Armament I",
+          "Rearm I"
+        ]
+      },
+      {
+        "gem": "Herald of Ice",
+        "supports": [
+          "Magnified Area I",
+          "Elemental Armament I"
+        ]
+      },
+      {
+        "gem": "Whispers of the Damned",
+        "supports": []
+      },
+      {
+        "gem": "Freezing Mark",
+        "supports": [
+          "Mark of Siphoning I"
+        ]
+      },
+      {
+        "gem": "Detonate",
+        "supports": []
+      }
+    ],
+    "leveling_options": [],
+    "keystones": [
+      "Avatar of Fire"
+    ],
+    "key_passives": [
+      "Nimble Hands",
+      "Weak Points",
+      "Agile Succession",
+      "Catalysis",
+      "Sniper",
+      "Pierce the Heart",
+      "Primal Sundering",
+      "Harness the Elements",
+      "Kite Runner",
+      "Careful Planning",
+      "Master Fletching",
+      "Acceleration",
+      "Dizzying Sweep",
+      "Blinding Strike",
+      "Tenfold Attacks",
+      "Vile Wounds",
+      "Concussive Attack",
+      "Maiming Strike",
+      "Imbibed Power",
+      "Killer Instinct",
+      "Stripped Defences",
+      "Overexposure",
+      "Subterfuge Mask",
+      "Spectral Ward",
+      "Mindful Awareness",
+      "Shimmering",
+      "Immaterial",
+      "Conservative Casting",
+      "Frantic Reach",
+      "From the Shadows",
+      "Shadewalk"
+    ],
+    "ascendancy_passives": [
+      "Expert Planning",
+      "Leave No Trace",
+      "Target: Cadigan's Forge",
+      "The Grand Heist"
+    ],
+    "key_uniques": [
+      "The Flame of Hope",
+      "Birth of Fury",
+      "Drillneck",
+      "Prism of Belief"
+    ],
+    "gear": "Weapon set I: The Flame of Hope (level 50; grants Blazing Vortex and Avatar of Fire, 75% of damage converted to fire) with Drillneck (about 15 Divine, returning arrows pass back through the vortex) or a rare quiver with flat fire/physical to attacks, attack speed and + to projectile skills. Weapon set II: two daggers with Intelligence and attack speed for Frost Bomb and Elemental Weakness. Boots: Birth of Fury (level 33), whose Flamewalker detonates the clouds. Helmet: high energy shield (Subterfuge Mask turns it into evasion). Body armour: evasion/energy shield hybrid or pure evasion, thick for Runic Ward. Amulet: + to projectile skills and 30+ Spirit for Ghost Dance. Gloves and rings: flat fire or physical to attacks, attack speed, life, resistances. Jewel: Prism of Belief with + levels to Gas Arrow. No crit: damage comes from Exposure, Elemental Weakness, increased damage taken and skill levels. ConquestCapped's costs on 16 Dec: about 2.6 Divine to start, 4.4 to map, 42 for endgame.",
+    "strengths": [
+      "Full-screen clear with two buttons: drop Blazing Vortex, fire Gas Arrow into it, walk through the gas with Flamewalker",
+      "Bosses lose their resistances: Exposure notables on weapon set II plus Elemental Weakness take a boss to about 0% elemental resistance (Kami-Labs)",
+      "One mandatory unique (The Flame of Hope); Birth of Fury is cheap; 1.5 to 2 million DPS on first gear with uncapped resistances (Fubgun via Kami-Labs)",
+      "Projected Mirage fires Gas Arrow every time you dodge roll, so you keep dealing damage while you dodge",
+      "Remnants of Kalguur through Cadigan's Forge reserves no Spirit, so its supports are free"
+    ],
+    "weaknesses": [
+      "Infiltrator only: without Expert Planning's extra charge and cooldown recovery, Blazing Vortex is down too often",
+      "Can't start until level 50 (The Flame of Hope), so the campaign is played as a trapper and needs a respec",
+      "Damage drops while Blazing Vortex is on cooldown",
+      "Hotfix 9: returning projectiles copied from Blazing Vortex deal no damage until GGG's announced restart patch, which blunts Drillneck for now",
+      "No Flamewalker or Leave No Trace means no explosions: Gas Arrow doesn't detonate its own clouds",
+      "Remnants of Kalguur costing no Spirit through Cadigan's Forge 'could be patched later' (Fubgun)",
+      "Evasion/energy shield with modest life: on hardcore, cap resistances before pushing, and keep Wind Dancer and Ghost Dance up"
+    ],
+    "league_start": false,
+    "sources": [
+      "https://mobalytics.gg/poe-2/builds/gas-arrow-shadow",
+      "https://mobalytics.gg/poe-2/profile/fubgun/builds/1-0-fubgun-gas-arrow-shadow",
+      "https://www.youtube.com/watch?v=hn118Bfq03c",
+      "https://conquestcapped.com/guides/path-of-exile-2/gas-arrow-infiltrator-build/",
+      "https://kami-labs.fr/en/path-of-exile-2/builds-path-of-exile-2/build-ombre-gas-arrow-infiltrator-saison-1-0/",
+      "https://conquestcapped.com/guides/path-of-exile-2/trap-infiltrator-build/",
+      "https://poe2db.tw/us/The_Flame_of_Hope"
+    ],
+    "videos": [
+      "https://www.youtube.com/watch?v=hn118Bfq03c"
+    ],
+    "act_plan": [
+      {
+        "stage": "Act 1",
+        "levels": "1-14",
+        "skills": [
+          {
+            "gem": "Shrapnel Trap",
+            "supports": [
+              "Brutality I"
+            ],
+            "from_level": 1,
+            "note": "From the trap weapon; Impales outside Stealth."
+          },
+          {
+            "gem": "Freezing Trap",
+            "supports": [
+              "Elemental Armament I",
+              "Ice Bite I"
+            ],
+            "from_level": 1,
+            "note": "Your freeze. Main skill from level 1."
+          },
+          {
+            "gem": "Shroud",
+            "supports": [
+              "Conceal",
+              "Rapid Attacks I"
+            ],
+            "from_level": 1,
+            "note": "Needs a dagger in weapon set II. Stealth, Blind and a Shade; resets on kill."
+          },
+          {
+            "gem": "Frost Bomb",
+            "supports": [],
+            "from_level": 1,
+            "note": "Exposure on bosses before the traps."
+          },
+          {
+            "gem": "Concussive Trap",
+            "supports": [
+              "Elemental Armament I",
+              "Rearm I"
+            ],
+            "from_level": 6,
+            "note": "Shatters Frozen enemies for big damage and Heavy Stun."
+          },
+          {
+            "gem": "Herald of Ice",
+            "supports": [
+              "Magnified Area I",
+              "Elemental Armament I"
+            ],
+            "from_level": 10,
+            "note": "30 Spirit from The King in the Mists. Shatters explode for clear."
+          }
+        ],
+        "companions": "",
+        "passives": [
+          "Nimble Hands",
+          "Weak Points",
+          "Concussive Attack",
+          "Paralysed in Fear"
+        ],
+        "ascendancy": [],
+        "gear": "A Clamping Trap with flat cold damage and attack speed (CrimsonCasts' Act 1 item); any dagger in weapon set II.",
+        "notes": "Levelled as a Trap Infiltrator, as Fubgun did (The Flame of Hope needs level 50). Freezing Trap freezes, then Concussive Traps shatter the frozen target; Shroud resets on kills. Controller: Freezing Trap and Concussive Trap on neighbouring face buttons, Shroud on a shoulder; face the boss before throwing."
+      },
+      {
+        "stage": "Act 2",
+        "levels": "14-31",
+        "skills": [
+          {
+            "gem": "Concussive Trap",
+            "supports": [
+              "Elemental Armament II",
+              "Rearm I",
+              "Concentrated Area"
+            ],
+            "from_level": 6,
+            "note": "Add Concentrated Area."
+          },
+          {
+            "gem": "Freezing Trap",
+            "supports": [
+              "Elemental Armament II",
+              "Ice Bite I"
+            ],
+            "from_level": 1,
+            "note": "Upgrade to Elemental Armament II."
+          },
+          {
+            "gem": "Whispers of the Damned",
+            "supports": [],
+            "from_level": 14,
+            "note": "Warcry that empowers your next attacks with chaos damage; doesn't break Stealth."
+          },
+          {
+            "gem": "Freezing Mark",
+            "supports": [
+              "Mark of Siphoning I"
+            ],
+            "from_level": 22,
+            "note": "Mark the boss; its freeze pays out extra cold damage."
+          },
+          {
+            "gem": "Herald of Ice",
+            "supports": [
+              "Elemental Armament II",
+              "Magnified Area I"
+            ],
+            "from_level": 10,
+            "note": ""
+          }
+        ],
+        "companions": "",
+        "passives": [
+          "Specialty Sapper",
+          "Engineering Enigma",
+          "Catalytic Trigger",
+          "From the Shadows",
+          "Careful Planning",
+          "Tenfold Attacks",
+          "Dizzying Sweep",
+          "Frantic Reach",
+          "Resolute Reach"
+        ],
+        "ascendancy": [
+          "Expert Planning"
+        ],
+        "gear": "A Bladed Trap with % physical, attack speed, crafted flat physical and a cold rune (CrimsonCasts' Act 2 item).",
+        "notes": "First ascendancy: Expert Planning (+1 cooldown use and 30% cooldown recovery on non-instant skills). Traps now; after the swap it gives Blazing Vortex its second charge."
+      },
+      {
+        "stage": "Act 3",
+        "levels": "31-41",
+        "skills": [
+          {
+            "gem": "Detonate",
+            "supports": [],
+            "from_level": 31,
+            "note": "Triggers all placed traps; from Stealth they count as Ambushing."
+          },
+          {
+            "gem": "Freezing Trap",
+            "supports": [
+              "Elemental Armament II",
+              "Freeze",
+              "Ice Bite II"
+            ],
+            "from_level": 1,
+            "note": "Add Freeze; upgrade to Ice Bite II."
+          },
+          {
+            "gem": "Freezing Mark",
+            "supports": [
+              "Mark of Siphoning I",
+              "Eternal Mark"
+            ],
+            "from_level": 22,
+            "note": ""
+          },
+          {
+            "gem": "Herald of Ice",
+            "supports": [
+              "Elemental Armament II",
+              "Magnified Area II"
+            ],
+            "from_level": 10,
+            "note": ""
+          },
+          {
+            "gem": "Elemental Weakness",
+            "supports": [
+              "Magnified Area I"
+            ],
+            "from_level": 22,
+            "note": "Curse bosses before the traps; it stays in the endgame kit."
+          }
+        ],
+        "companions": "",
+        "passives": [
+          "Prospero's Pact",
+          "Clever Construction",
+          "Devastating Devices"
+        ],
+        "ascendancy": [
+          "Leave No Trace"
+        ],
+        "gear": "A Spike Trap (an extra Impale per hit) with % physical, flat physical, attack speed and a cold rune.",
+        "notes": "Second ascendancy: Leave No Trace (ConquestCapped's order). Traps barely use it, but after the swap it makes Flamewalker a detonator, which is what sets the gas clouds off. Pick up Elemental Weakness for bosses if you haven't."
+      },
+      {
+        "stage": "Act 4",
+        "levels": "41-50",
+        "skills": [
+          {
+            "gem": "Null Trap",
+            "supports": [
+              "Chaos Attunement",
+              "Rearm I"
+            ],
+            "from_level": 41,
+            "note": "Chaos clear."
+          },
+          {
+            "gem": "Freezing Trap",
+            "supports": [
+              "Elemental Armament II",
+              "Freeze",
+              "Ice Bite II",
+              "Embitter"
+            ],
+            "from_level": 1,
+            "note": "Add Embitter."
+          },
+          {
+            "gem": "Concussive Trap",
+            "supports": [
+              "Elemental Armament II",
+              "Rearm I",
+              "Concentrated Area",
+              "Elemental Focus"
+            ],
+            "from_level": 6,
+            "note": "Add Elemental Focus."
+          },
+          {
+            "gem": "Whispers of the Damned",
+            "supports": [
+              "Exposing Cry"
+            ],
+            "from_level": 14,
+            "note": ""
+          },
+          {
+            "gem": "Freezing Mark",
+            "supports": [
+              "Eternal Mark",
+              "Mark of Siphoning II"
+            ],
+            "from_level": 22,
+            "note": ""
+          }
+        ],
+        "companions": "",
+        "passives": [
+          "Thin Ice",
+          "Heavy Frost",
+          "Spectral Ward"
+        ],
+        "ascendancy": [
+          "Leave No Trace"
+        ],
+        "gear": "A Lead Trap (traps rearm after time) with % physical, attack speed, crafted flat physical and a cold rune. Stash: The Flame of Hope, Birth of Fury, two daggers with Intelligence and attack speed for weapon set II.",
+        "notes": "Get ready for the swap: buy The Flame of Hope (level 50) and Birth of Fury (level 33), and cut Gas Arrow and its supports from uncut gems first (ConquestCapped). Swap any time after level 50, ideally once the bow and boots are in your stash."
+      },
+      {
+        "stage": "Acts 5-6",
+        "levels": "50-65",
+        "skills": [
+          {
+            "gem": "Gas Arrow",
+            "supports": [
+              "Fire Attunement",
+              "Elemental Armament II",
+              "Heavy Projectiles II",
+              "Fire Mastery",
+              "Longshot II"
+            ],
+            "from_level": 50,
+            "note": "Main skill from the swap. Fire it into Blazing Vortex; each copied arrow leaves a gas cloud."
+          },
+          {
+            "gem": "Blazing Vortex",
+            "supports": [
+              "Multishot II",
+              "Durability II",
+              "Cooldown Recovery II",
+              "Concentrated Area"
+            ],
+            "from_level": 50,
+            "note": "From The Flame of Hope (level 12 skill). Multishot II, Durability II and Cooldown Recovery II are the essential links (Kami-Labs)."
+          },
+          {
+            "gem": "Flamewalker",
+            "supports": [
+              "Magnified Area II"
+            ],
+            "from_level": 50,
+            "note": "From Birth of Fury. With Leave No Trace it detonates the gas you walk through."
+          },
+          {
+            "gem": "Shroud",
+            "supports": [
+              "Conceal",
+              "Rapid Attacks II"
+            ],
+            "from_level": 1,
+            "note": "Movement and Stealth; the first Gas Arrow from Stealth is an Ambush for 20% more damage."
+          },
+          {
+            "gem": "Frost Bomb",
+            "supports": [
+              "Potent Exposure",
+              "Prolonged Duration II"
+            ],
+            "from_level": 50,
+            "note": "Weapon set II. Exposure on bosses."
+          },
+          {
+            "gem": "Elemental Weakness",
+            "supports": [
+              "Efficiency II",
+              "Prolonged Duration II",
+              "Heightened Curse"
+            ],
+            "from_level": 50,
+            "note": "Weapon set II. Curse bosses after Frost Bomb."
+          },
+          {
+            "gem": "Wind Dancer",
+            "supports": [
+              "Knockback",
+              "Clarity I"
+            ],
+            "from_level": 50,
+            "note": "30 Spirit. Evasion; being hit knocks enemies back."
+          },
+          {
+            "gem": "Projected Mirage",
+            "supports": [
+              "Concentrated Area",
+              "Cooldown Recovery II",
+              "Elemental Armament II"
+            ],
+            "from_level": 50,
+            "note": "60 Spirit. Every dodge roll summons a mirage that fires Gas Arrow."
+          }
+        ],
+        "companions": "",
+        "passives": [
+          "Nimble Hands",
+          "Weak Points",
+          "Agile Succession",
+          "Catalysis",
+          "Sniper",
+          "Pierce the Heart",
+          "Primal Sundering",
+          "Harness the Elements",
+          "Kite Runner",
+          "Careful Planning",
+          "Master Fletching",
+          "Acceleration",
+          "Dizzying Sweep",
+          "Blinding Strike",
+          "Tenfold Attacks",
+          "Vile Wounds",
+          "Concussive Attack",
+          "Maiming Strike",
+          "Imbibed Power",
+          "Killer Instinct",
+          "Stripped Defences",
+          "Overexposure"
+        ],
+        "ascendancy": [
+          "Expert Planning",
+          "Leave No Trace"
+        ],
+        "gear": "The Flame of Hope and a rare quiver (flat fire/physical to attacks, attack speed, + to projectile skills); Birth of Fury; two Intelligence/attack speed daggers in weapon set II. Evasion/energy shield armour with life and resistances.",
+        "notes": "Respec from traps to ConquestCapped's 'First Gas Arrow' tree; Stripped Defences and Overexposure go on weapon set II, which becomes the Exposure set. The campaign gives 100 Spirit: Projected Mirage (60) plus Wind Dancer (30). If the clouds don't explode, check that Flamewalker is active and Leave No Trace is allocated."
+      },
+      {
+        "stage": "Endgame",
+        "levels": "65+",
+        "skills": [
+          {
+            "gem": "Gas Arrow",
+            "supports": [
+              "Fire Attunement",
+              "Elemental Armament II",
+              "Heavy Projectiles II",
+              "Fire Mastery",
+              "Longshot II"
+            ],
+            "from_level": 65,
+            "note": "Vorana's Siege can replace a support. Prism of Belief adds Gas Arrow levels."
+          },
+          {
+            "gem": "Blazing Vortex",
+            "supports": [
+              "Multishot II",
+              "Durability II",
+              "Cooldown Recovery II",
+              "Concentrated Area",
+              "Heavy Projectiles II"
+            ],
+            "from_level": 65,
+            "note": "Fifth socket: Heavy Projectiles II (Fubgun is unsure how much it adds)."
+          },
+          {
+            "gem": "Remnants of Kalguur",
+            "supports": [
+              "Precision II",
+              "Herbalism II",
+              "Vitality II",
+              "Clarity II",
+              "Cool Headed"
+            ],
+            "from_level": 65,
+            "note": "From Target: Cadigan's Forge; reserves no Spirit, so the supports are free."
+          },
+          {
+            "gem": "Ghost Dance",
+            "supports": [
+              "Cooldown Recovery I"
+            ],
+            "from_level": 65,
+            "note": "Needs Spirit on the amulet."
+          },
+          {
+            "gem": "Shroud",
+            "supports": [
+              "Rage III",
+              "Conceal",
+              "Rapid Attacks II"
+            ],
+            "from_level": 65,
+            "note": "Rage III added."
+          },
+          {
+            "gem": "Mana Remnants",
+            "supports": [
+              "Abundant Remnants II",
+              "Harmonic Remnants II",
+              "Remnant Potency"
+            ],
+            "from_level": 65,
+            "note": "Optional mana sustain."
+          },
+          {
+            "gem": "Frost Wall",
+            "supports": [
+              "Cooldown Recovery II",
+              "Magnified Area II",
+              "Spell Cascade"
+            ],
+            "from_level": 65,
+            "note": "In Fubgun's planner (Kami-Labs); optional."
+          }
+        ],
+        "companions": "",
+        "passives": [
+          "Subterfuge Mask",
+          "Spectral Ward",
+          "Mindful Awareness",
+          "Shimmering",
+          "Immaterial",
+          "Conservative Casting",
+          "Frantic Reach",
+          "From the Shadows",
+          "Shadewalk"
+        ],
+        "ascendancy": [
+          "Target: Cadigan's Forge",
+          "The Grand Heist"
+        ],
+        "gear": "Drillneck (or a rare quiver), Prism of Belief, an amulet with + to projectile skills and 30+ Spirit, a thick evasion/energy shield body armour for Runic Ward.",
+        "notes": "Third and fourth ascendancies: Target: Cadigan's Forge (take Remnants of Kalguur) and The Grand Heist. On 15 Dec Fubgun swapped Leave No Trace for Stolen Sight, but about 84% of high-level players keep it (ConquestCapped). On hardcore, keep it: it's what makes Flamewalker detonate the clouds. Four jewel sockets on the endgame tree; From the Shadows and Shadewalk go on weapon set II."
+      }
+    ],
+    "boss_rotation": [
+      "Swap to weapon set II: Frost Bomb, then Elemental Weakness on the boss. Swap back.",
+      "Shroud for Stealth, so the first Gas Arrow is an Ambush.",
+      "Blazing Vortex next to the boss, then Gas Arrow into it.",
+      "Walk through the gas so Flamewalker detonates it; dodge roll to make Projected Mirage fire more Gas Arrows.",
+      "Keep Frost Bomb and the curse up; drink a life flask early (Imbibed Power)."
+    ],
+    "versions": [
+      {
+        "game_version": "1.0",
+        "date": "2026-12-16",
+        "note": "ConquestCapped 'PoE 2 Gas Arrow Build (1.0): Fubgun's Infiltrator Shadow', checked against Hotfix 9",
+        "url": "https://conquestcapped.com/guides/path-of-exile-2/gas-arrow-infiltrator-build/",
+        "inferred": false
+      },
+      {
+        "game_version": "1.0",
+        "date": "2026-12-14",
+        "note": "Fubgun's Mobalytics planner '[1.0] Fubgun Gas Arrow Shadow' (Infiltrator), updated 14 Dec",
+        "url": "https://mobalytics.gg/poe-2/builds/gas-arrow-shadow",
+        "inferred": false
+      },
+      {
+        "game_version": "1.0",
+        "date": "2026-12-13",
+        "note": "Fubgun 'Why I Swapped to Gas Arrow Infiltrator, Full 1.0 Build Guide'",
+        "url": "https://www.youtube.com/watch?v=hn118Bfq03c",
+        "inferred": false
+      }
+    ],
+    "added": "2026-12-16"
   }
 ]
